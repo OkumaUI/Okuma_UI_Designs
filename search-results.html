@@ -448,7 +448,7 @@
         var total = (part.price * q).toFixed(2);
         document.getElementById('toast-name').textContent    = part.name;
         document.getElementById('toast-partnum').textContent = 'Part # ' + part.number;
-        document.getElementById('toast-price').textContent   = 'Qty ' + q + '  ×  $' + part.price.toFixed(2) + '  =  $' + total;
+        document.getElementById('toast-price').textContent   = '$' + total;
         var el = document.getElementById('cart-toast');
         el.classList.remove('hiding');
         el.style.display = 'flex';
@@ -582,7 +582,7 @@
           var _inCart = !!_cartParts[p.number];
           btn = _inCart
             ? '<button class="add-btn add-btn--cart add-btn--done" data-pn="' + escapeHtml(p.number) + '" data-act="cart" type="button">' + _checkSVG + 'In Cart</button>'
-            : '<button class="add-btn add-btn--cart" data-pn="' + escapeHtml(p.number) + '" data-act="cart"' + (!compatible ? ' data-cross-machine="true"' : '') + ' type="button">' + _cartSVG + 'Add to Cart</button>';
+            : '<button class="add-btn add-btn--cart" data-pn="' + escapeHtml(p.number) + '" data-act="cart"' + (!compatible ? ' data-cross-machine="true"' : '') + ' type="button">Add to Cart</button>';
         } else {
           if (_role === 'customer' && !compatible) {
             var _inQuote = !!_quoteParts[p.number];
@@ -593,7 +593,7 @@
             var _inCartBO = !!_cartParts[p.number];
             btn = _inCartBO
               ? '<button class="add-btn add-btn--cart add-btn--done" data-pn="' + escapeHtml(p.number) + '" data-act="cart" type="button">' + _checkSVG + 'In Cart</button>'
-              : '<button class="add-btn add-btn--cart" data-pn="' + escapeHtml(p.number) + '" data-act="cart" type="button">' + _cartSVG + 'Add to Cart</button>';
+              : '<button class="add-btn add-btn--cart" data-pn="' + escapeHtml(p.number) + '" data-act="cart" type="button">Add to Cart</button>';
           }
         }
 

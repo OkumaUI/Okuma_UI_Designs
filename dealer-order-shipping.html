@@ -104,7 +104,7 @@
       background: #fff;
       border: 1px solid #E5E5E5;
       border-radius: 4px;
-      padding: 20px;
+      padding: 12px 20px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -149,17 +149,6 @@
 
     /* Hide method prices when Prepaid is active */
     body.prepaid-active .ship-price { display: none; }
-
-    /* ===== SPECIAL INSTRUCTIONS ===== */
-    .special-block { display: flex; flex-direction: column; gap: 8px; }
-    .special-title { font-size: 13px; font-weight: 700; color: #2C2A29; }
-    .special-textarea {
-      width: 100%; height: 100px; border: 1px solid #6E6E6E; border-radius: 2px;
-      padding: 12px; font-size: 14px; font-family: inherit; color: #2C2A29;
-      resize: vertical;
-    }
-    .special-textarea:focus { border-color: #005EB8; }
-    .special-textarea::placeholder { color: #9E9E9E; }
 
     /* ===== CTA ===== */
     .cta-block { display: flex; flex-direction: column; gap: 16px; }
@@ -651,12 +640,6 @@
               </label>
             </div>
           </fieldset>
-
-          <!-- Special Instructions -->
-          <div class="special-block">
-            <label class="special-title" for="special-instructions">Special Instructions (Optional)</label>
-            <textarea class="special-textarea" id="special-instructions" name="special-instructions" placeholder="e.g., Gate code, specific loading dock, etc."></textarea>
-          </div>
 
           <!-- CTA -->
           <div class="cta-block">

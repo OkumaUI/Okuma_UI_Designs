@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -73,8 +73,7 @@
     }
     fieldset.section > legend + * { margin-top: 8px; }
 
-    /* ===== RADIO CARDS ===== */
-    /* visually-hidden native radio (kept focusable + keyboard-operable) */
+    /* ===== RADIO BASE ===== */
     .radio-native {
       position: absolute; opacity: 0; width: 0; height: 0; margin: 0; pointer-events: none;
     }
@@ -83,7 +82,6 @@
       background: #FFFFFF; display: flex; align-items: center; justify-content: center;
       border: 1px solid #6E6E6E; transition: border-width 0.1s;
     }
-    /* selected ring driven by the native radio's :checked state */
     .addr-card input:checked ~ .radio-circle,
     .ship-card input:checked ~ .radio-circle { border: 6px solid #005EB8; }
 
@@ -94,7 +92,6 @@
       transition: border-color 0.15s;
     }
     .addr-card:has(input:checked), .ship-card:has(input:checked) { border: 2px solid #005EB8; }
-    /* keyboard focus ring on the card when the hidden radio is focused */
     .addr-card:has(input:focus-visible), .ship-card:has(input:focus-visible) {
       outline: 2px solid #005EB8; outline-offset: 2px;
     }
@@ -108,27 +105,29 @@
     .ship-info { display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .ship-name { font-size: 15px; font-weight: 700; color: #2C2A29; line-height: 1; }
     .ship-days { font-size: 14px; font-weight: 400; color: #6B7280; line-height: 1; }
-    .ship-price { font-size: 16px; font-weight: 700; color: #2C2A29; }
+
+    /* ===== CARRIER RADIO LIST ===== */
+    .carrier-list { display: flex; flex-direction: column; }
+    .carrier-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 0; cursor: pointer; position: relative;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .carrier-option:last-of-type { border-bottom: none; }
+    .carrier-label { font-size: 14px; font-weight: 500; color: #2C2A29; }
+    .carrier-option input:checked ~ .radio-circle { border: 6px solid #005EB8; }
+    .carrier-option:has(input:focus-visible) { outline: 2px solid #005EB8; outline-offset: 2px; border-radius: 2px; }
 
     /* ===== SHIPPING ACCOUNT ===== */
     .acct-box {
       background: #fff;
       border: 1px solid #E5E5E5;
       border-radius: 4px;
-      padding: 20px;
+      padding: 12px 20px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .acct-row { display: flex; gap: 12px; align-items: flex-end; }
-    .acct-field { display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .acct-field label { font-size: 12px; font-weight: 700; color: #6B7280; }
-    .acct-select {
-      height: 40px; border: 1px solid #D1D5DB; border-radius: 4px;
-      padding: 0 12px; font-family: inherit; font-size: 14px; color: #2C2A29;
-      background: #fff; outline: none; cursor: pointer; width: 100%;
-    }
-    .acct-select:focus { border-color: #005EB8; }
     .acct-number-wrap { display: none; flex-direction: column; gap: 6px; }
     .acct-number-wrap.show { display: flex; }
     .acct-number-wrap label { font-size: 12px; font-weight: 700; color: #6B7280; }
@@ -139,38 +138,22 @@
     }
     .acct-number-input:focus { border-color: #005EB8; }
     .acct-number-input::placeholder { color: #9E9E9E; }
-    .acct-note {
+
+    /* Info notes (prepaid, billing, other carrier) */
+    .acct-note,
+    .prepaid-note,
+    .other-carrier-note {
       display: none; align-items: flex-start; gap: 8px;
       background: #F0F6FF; border: 1px solid #C7DCFA; border-radius: 4px;
       padding: 10px 12px;
     }
-    .acct-note.show { display: flex; }
-    .acct-note svg { color: #005EB8; flex-shrink: 0; margin-top: 1px; }
-    .acct-note span { font-size: 12px; font-weight: 500; color: #1A3A5C; line-height: 1.5; }
-
-    /* Prepaid warehouse note */
-    .prepaid-note {
-      display: none; align-items: flex-start; gap: 8px;
-      background: #F0F6FF; border: 1px solid #C7DCFA; border-radius: 4px;
-      padding: 10px 12px;
+    .acct-note.show,
+    .prepaid-note.show,
+    .other-carrier-note.show { display: flex; }
+    .acct-note svg, .prepaid-note svg, .other-carrier-note svg { color: #005EB8; flex-shrink: 0; margin-top: 1px; }
+    .acct-note span, .prepaid-note span, .other-carrier-note span {
+      font-size: 12px; font-weight: 500; color: #1A3A5C; line-height: 1.5;
     }
-    .prepaid-note.show { display: flex; }
-    .prepaid-note__icon { color: #005EB8; flex-shrink: 0; margin-top: 1px; }
-    .prepaid-note__text { font-size: 12px; font-weight: 500; color: #1A3A5C; line-height: 1.5; }
-
-    /* Hide method prices when Prepaid is active */
-    body.prepaid-active .ship-price { display: none; }
-
-    /* ===== SPECIAL INSTRUCTIONS ===== */
-    .special-block { display: flex; flex-direction: column; gap: 8px; }
-    .special-title { font-size: 13px; font-weight: 700; color: #2C2A29; }
-    .special-textarea {
-      width: 100%; height: 100px; border: 1px solid #6E6E6E; border-radius: 2px;
-      padding: 12px; font-size: 14px; font-family: inherit; color: #2C2A29;
-      resize: vertical;
-    }
-    .special-textarea:focus { border-color: #005EB8; }
-    .special-textarea::placeholder { color: #9E9E9E; }
 
     /* ===== CTA ===== */
     .cta-block { display: flex; flex-direction: column; gap: 16px; }
@@ -223,7 +206,6 @@
     .help-text { font-size: 12px; font-weight: 400; color: #6B7280; line-height: 1.4; }
 
     img, svg { max-width: 100%; }
-
     .cards-grid { display: flex; flex-direction: column; gap: 10px; }
 
     /* ===== CART ACCORDION ===== */
@@ -253,18 +235,9 @@
       transition: transform 0.22s ease;
     }
     .cart-acc.open .cart-acc__chevron { transform: rotate(180deg); }
-
-    .cart-acc__body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.28s ease;
-    }
+    .cart-acc__body { max-height: 0; overflow: hidden; transition: max-height 0.28s ease; }
     .cart-acc.open .cart-acc__body { max-height: 480px; }
-
-    .cart-acc__inner {
-      border-top: 1px solid #E5E5E5;
-      padding: 16px 20px 20px;
-    }
+    .cart-acc__inner { border-top: 1px solid #E5E5E5; padding: 16px 20px 20px; }
 
     /* Items table inside accordion */
     .acc-table { display: flex; flex-direction: column; }
@@ -288,70 +261,58 @@
     .acc-price--sale { color: #AD0000; }
     .acc-price-orig  { font-size: 11px; color: #9E9E9E; text-decoration: line-through; display: block; margin-top: 1px; }
 
+    /* ===== MACHINE CONTEXT STRIP ===== */
+    .machine-strip {
+      display: flex; align-items: center; gap: 10px;
+      background: #F0F6FF; border: 1px solid #C7DCFA;
+      border-radius: 4px; padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .machine-strip__icon { color: #005EB8; flex-shrink: 0; }
+    .machine-strip__name { font-size: 13px; font-weight: 700; color: #005EB8; line-height: 1; }
+    .machine-strip__sep { color: #C7DCFA; font-size: 13px; }
+    .machine-strip__serial { font-size: 12px; font-weight: 400; color: #4A6FA5; line-height: 1; }
+
+    @media (min-width: 1025px) { .sidebar { display: none; } }
+
     /* ===== RESPONSIVE ===== */
-    /* Between 1025-1199px the 960px layout needs 240px of side-padding but only ~900px
-       is available, so we stack early to prevent overflow. */
     @media (max-width: 1199px) {
       .page-inner { padding: 0 24px; }
       .checkout-body { width: 100%; flex-direction: column; gap: 32px; }
       .checkout-left { width: 100%; }
       .checkout-right { width: 100%; }
     }
-
     @media (max-width: 1024px) {
       .page-inner { width: 100%; padding: 0 24px; }
       .stepper { width: 100%; }
     }
-
     @media (max-width: 768px) {
       .page-content { padding-top: 40px; }
       .page-inner { padding: 0 24px; }
-      .stepper {
-        justify-content: space-between;
-        gap: 4px;
-        padding: 24px 0;
-      }
+      .stepper { justify-content: space-between; gap: 4px; padding: 24px 0; }
       .step { gap: 6px; }
       .step-connector { flex: 1; width: auto; }
       .page-title { font-size: 26px; }
-
-      /* Tablet typography - bump small text up 1-"2px */
       .section-label  { font-size: 13px; }
       .addr-name      { font-size: 16px; }
       .addr-tag       { font-size: 15px; }
       .addr-line      { font-size: 14px; }
       .ship-name      { font-size: 16px; }
       .ship-days      { font-size: 15px; }
-      .ship-price     { font-size: 17px; }
       .special-title  { font-size: 14px; }
       .summary-title  { font-size: 20px; }
-      .summary-row .lbl,
-      .summary-row .val { font-size: 15px; }
+      .summary-row .lbl, .summary-row .val { font-size: 15px; }
       .total-label    { font-size: 17px; }
       .total-amount   { font-size: 26px; }
       .help-title     { font-size: 14px; }
       .help-text      { font-size: 13px; }
       .secured-note span { font-size: 13px; }
-
-      /* 2-column grid on the wrapper div - avoids fieldset grid quirks */
-      .cards-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-      }
-      /* Cards stretch to the tallest sibling in each row */
-      .addr-card, .ship-card {
-        padding: 16px;
-        gap: 12px;
-        height: 100%;
-      }
-
-      /* CTA buttons → 50 / 50, same height */
+      .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .addr-card, .ship-card { padding: 16px; gap: 12px; height: 100%; }
       .cta-block { flex-direction: row; gap: 12px; }
       .btn-primary  { flex: 1; width: auto; }
       .btn-secondary { flex: 1; width: auto; height: 56px; }
     }
-
     @media (max-width: 480px) {
       .cards-grid { grid-template-columns: 1fr; }
       .cta-block { flex-direction: column; gap: 12px; }
@@ -361,71 +322,16 @@
       .step-label { font-size: 12px; }
       .step-connector { flex: 1; width: auto; }
       .page-title { font-size: 22px; }
-      /* Ship card: tighten gap and prevent price from wrapping */
       .ship-card { gap: 8px; }
       .ship-icon { width: 24px; height: 24px; }
-      .ship-price { white-space: nowrap; flex-shrink: 0; }
-      /* Summary sidebar typography */
       .total-amount { font-size: 20px; }
       .summary-title { font-size: 16px; }
-      /* Summary card spacing */
       .summary-card { padding: 16px; }
     }
-
     @media (max-width: 414px) {
       .step-label { font-size: 11px; }
       .stepper { gap: 2px; }
     }
-
-    /* ===== MACHINE CONTEXT STRIP (accordion) ===== */
-    .machine-strip {
-      display: flex; align-items: center; gap: 10px;
-      background: #F0F6FF; border: 1px solid #C7DCFA;
-      border-radius: 4px; padding: 8px 12px;
-      margin-bottom: 14px;
-    }
-    .machine-strip__icon { color: #005EB8; flex-shrink: 0; }
-    .machine-strip__name {
-      font-size: 13px; font-weight: 700; color: #005EB8; line-height: 1;
-    }
-    .machine-strip__sep { color: #C7DCFA; font-size: 13px; }
-    .machine-strip__serial {
-      font-size: 12px; font-weight: 400; color: #4A6FA5; line-height: 1;
-    }
-  
-    @media (min-width: 1025px) { .sidebar { display: none; } }
-
-    /* ===== CUSTOM DROPDOWN ===== */
-    .acct-field { position: relative; }
-    .csd-btn {
-      width: 100%; height: 40px;
-      border: 1px solid #D1D5DB; border-radius: 4px;
-      padding: 0 36px 0 12px;
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      font-size: 14px; font-weight: 400;
-      text-align: left; color: #2C2A29; background: #fff;
-      cursor: pointer; appearance: none; -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 10px center;
-    }
-    .csd-btn:focus { outline: none; border-color: #005EB8; }
-    .csd-panel {
-      display: none; position: absolute;
-      top: 100%; left: 0; right: 0;
-      margin-top: 2px; background: #fff;
-      border: 1px solid #D1D5DB; border-radius: 4px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
-      max-height: 220px; overflow-y: auto;
-      -webkit-overflow-scrolling: touch; z-index: 300;
-    }
-    .csd-panel.open { display: block; }
-    .csd-item {
-      padding: 11px 14px; font-size: 14px; color: #2C2A29;
-      cursor: pointer; border-top: 1px solid #F0F0F0;
-    }
-    .csd-item:first-child { border-top: none; }
-    .csd-item:hover { background: #EEF4FF; }
-    .csd-item.csd-selected { color: #005EB8; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -460,28 +366,20 @@
 
         <div class="cart-acc__body" id="cartAccBody" role="region" aria-label="Cart items">
           <div class="cart-acc__inner">
-
-            <!-- Machine context strip -->
             <div class="machine-strip">
               <svg class="machine-strip__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="3" width="20" height="14" rx="2"/>
-                <path d="M8 21h8M12 17v4"/>
+                <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
               </svg>
               <span class="machine-strip__name">LU300-M</span>
               <span class="machine-strip__sep">|</span>
               <span class="machine-strip__serial">Serial No: M5-2891-K</span>
             </div>
-
             <div class="acc-table">
-
-              <!-- Header row -->
               <div class="acc-table__head">
                 <div class="acc-col-part"><span class="acc-hcol">Part</span></div>
                 <div class="acc-col-qty"><span class="acc-hcol">Qty</span></div>
                 <div class="acc-col-price"><span class="acc-hcol">Price</span></div>
               </div>
-
-              <!-- Plate (on sale) -->
               <div class="acc-table__row">
                 <div class="acc-col-part">
                   <div class="acc-part-name">Plate</div>
@@ -493,31 +391,22 @@
                   <span class="acc-price-orig">$495.00</span>
                 </div>
               </div>
-
-              <!-- Coolant Pump Assembly -->
               <div class="acc-table__row">
                 <div class="acc-col-part">
                   <div class="acc-part-name">Coolant Pump Assembly</div>
                   <div class="acc-part-pn">E4809-045-017-A</div>
                 </div>
                 <div class="acc-col-qty"><span class="acc-qty">1</span></div>
-                <div class="acc-col-price">
-                  <span class="acc-price">$185.00</span>
-                </div>
+                <div class="acc-col-price"><span class="acc-price">$185.00</span></div>
               </div>
-
-              <!-- Servo Drive Belt -->
               <div class="acc-table__row">
                 <div class="acc-col-part">
                   <div class="acc-part-name">Servo Drive Belt</div>
                   <div class="acc-part-pn">E4809-045-017-A</div>
                 </div>
                 <div class="acc-col-qty"><span class="acc-qty">1</span></div>
-                <div class="acc-col-price">
-                  <span class="acc-price">$62.50</span>
-                </div>
+                <div class="acc-col-price"><span class="acc-price">$62.50</span></div>
               </div>
-
             </div>
           </div>
         </div>
@@ -556,7 +445,6 @@
           <!-- Saved Addresses -->
           <fieldset class="section">
             <legend class="section-label">Saved Addresses</legend>
-
             <div class="cards-grid">
               <label class="addr-card" for="addr-0">
                 <input type="radio" class="radio-native" name="address" id="addr-0" value="0" checked>
@@ -567,7 +455,6 @@
                   <span class="addr-line">11900 Cottonwood Street, Charlotte, NC 28214, USA</span>
                 </span>
               </label>
-
               <label class="addr-card" for="addr-1">
                 <input type="radio" class="radio-native" name="address" id="addr-1" value="1">
                 <span class="radio-circle" aria-hidden="true"></span>
@@ -577,105 +464,100 @@
                 </span>
               </label>
             </div>
-
           </fieldset>
 
           <!-- Carrier & Billing -->
           <div class="section">
             <div class="section-label">Carrier &amp; Billing</div>
             <div class="acct-box">
-              <div class="acct-row">
-                <div class="acct-field">
-                  <label for="acct-carrier">Carrier</label>
-                  <select class="acct-select" id="acct-carrier" onchange="onCarrierChange()">
-                    <option value="okuma">Prepaid</option>
-                    <option value="fedex">FedEx</option>
-                    <option value="ups">UPS</option>
-                    <option value="usps">USPS</option>
-                  </select>
-                </div>
-              </div>
-              <!-- Shown only when Prepaid is selected -->
-              <div class="prepaid-note" id="prepaidNote">
-                <svg class="prepaid-note__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#005EB8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="7" cy="7" r="6"/><line x1="7" y1="5" x2="7" y2="7.5"/><line x1="7" y1="9.5" x2="7" y2="9.6"/>
-                </svg>
-                <span class="prepaid-note__text">Shipping cost will be calculated by the warehouse at time of shipment and reflected on your invoice</span>
+
+              <!-- Carrier radio list -->
+              <div class="carrier-list">
+                <label class="carrier-option" for="carrier-prepaid">
+                  <input type="radio" class="radio-native" name="carrier" id="carrier-prepaid" value="prepaid" checked onchange="onCarrierChange()">
+                  <span class="radio-circle" aria-hidden="true"></span>
+                  <span class="carrier-label">Prepaid</span>
+                </label>
+                <label class="carrier-option" for="carrier-fedex">
+                  <input type="radio" class="radio-native" name="carrier" id="carrier-fedex" value="fedex" onchange="onCarrierChange()">
+                  <span class="radio-circle" aria-hidden="true"></span>
+                  <span class="carrier-label">FedEx</span>
+                </label>
+                <label class="carrier-option" for="carrier-ups">
+                  <input type="radio" class="radio-native" name="carrier" id="carrier-ups" value="ups" onchange="onCarrierChange()">
+                  <span class="radio-circle" aria-hidden="true"></span>
+                  <span class="carrier-label">UPS</span>
+                </label>
+                <label class="carrier-option" for="carrier-machinedown">
+                  <input type="radio" class="radio-native" name="carrier" id="carrier-machinedown" value="machinedown" onchange="onCarrierChange()">
+                  <span class="radio-circle" aria-hidden="true"></span>
+                  <span class="carrier-label">Machine Down</span>
+                </label>
+                <label class="carrier-option" for="carrier-other">
+                  <input type="radio" class="radio-native" name="carrier" id="carrier-other" value="other" onchange="onCarrierChange()">
+                  <span class="radio-circle" aria-hidden="true"></span>
+                  <span class="carrier-label">Other Carrier</span>
+                </label>
               </div>
 
+              <!-- Prepaid note -->
+              <div class="prepaid-note show" id="prepaidNote">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#005EB8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="7" cy="7" r="6"/><line x1="7" y1="5" x2="7" y2="7.5"/><line x1="7" y1="9.5" x2="7" y2="9.6"/>
+                </svg>
+                <span>Shipping cost will be calculated by the warehouse at time of shipment and reflected on your invoice</span>
+              </div>
+
+              <!-- Account Number (FedEx, UPS, Machine Down) -->
               <div class="acct-number-wrap" id="acctNumberWrap">
                 <label for="acct-number">Account Number <span style="color:#D92D20;" aria-hidden="true">*</span> <span style="font-size:11px;font-weight:400;color:#D92D20;">Required</span></label>
                 <input type="text" class="acct-number-input" id="acct-number"
                        placeholder="Enter your carrier account number"
-                       oninput="onAcctNumberChange()">
+                       oninput="updateContinueBtn()">
               </div>
+
+              <!-- Contact Name (Machine Down only) -->
+              <div class="acct-number-wrap" id="contactNameWrap">
+                <label for="contact-name">Contact Name <span style="color:#D92D20;" aria-hidden="true">*</span> <span style="font-size:11px;font-weight:400;color:#D92D20;">Required</span></label>
+                <input type="text" class="acct-number-input" id="contact-name"
+                       placeholder="Contact name"
+                       oninput="updateContinueBtn()">
+              </div>
+
+              <!-- Contact Phone Number (Machine Down only) -->
+              <div class="acct-number-wrap" id="contactPhoneWrap">
+                <label for="contact-phone">Contact Phone Number <span style="color:#D92D20;" aria-hidden="true">*</span> <span style="font-size:11px;font-weight:400;color:#D92D20;">Required</span></label>
+                <input type="text" class="acct-number-input" id="contact-phone"
+                       placeholder="Contact phone number"
+                       oninput="updateContinueBtn()">
+              </div>
+
+              <!-- Billing note (FedEx, UPS, Machine Down) -->
               <div class="acct-note" id="acctNote">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#005EB8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="7" cy="7" r="6"/><line x1="7" y1="5" x2="7" y2="7.5"/><line x1="7" y1="9.5" x2="7" y2="9.6"/>
                 </svg>
                 <span>Shipping will be billed directly to your carrier account. Okuma will not add shipping charges to this order.</span>
               </div>
+
+              <!-- Other Carrier note -->
+              <div class="other-carrier-note" id="otherCarrierNote">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#005EB8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="7" cy="7" r="6"/><line x1="7" y1="5" x2="7" y2="7.5"/><line x1="7" y1="9.5" x2="7" y2="9.6"/>
+                </svg>
+                <span>Shipping will be arranged by your distributor</span>
+              </div>
+
             </div>
           </div>
 
-          <!-- Shipping Method -->
-          <fieldset class="section">
+          <!-- Shipping Method (hidden for Other Carrier) -->
+          <fieldset class="section" id="shippingMethodSection">
             <legend class="section-label">Shipping Method</legend>
-
-            <div class="cards-grid">
-              <label class="ship-card" for="ship-0">
-                <input type="radio" class="radio-native" name="shipping" id="ship-0" value="0">
-                <span class="radio-circle" aria-hidden="true"></span>
-                <svg class="ship-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="1" y="3" width="15" height="13" rx="1"/>
-                  <path d="M16 8h4l3 3v5h-7V8z"/>
-                  <circle cx="5.5" cy="18.5" r="2.5"/>
-                  <circle cx="18.5" cy="18.5" r="2.5"/>
-                </svg>
-                <span class="ship-info">
-                  <span class="ship-name">Standard Ground</span>
-                  <span class="ship-days">5-7 business days</span>
-                </span>
-                <span class="ship-price">Free</span>
-              </label>
-
-              <label class="ship-card" for="ship-1">
-                <input type="radio" class="radio-native" name="shipping" id="ship-1" value="1" checked>
-                <span class="radio-circle" aria-hidden="true"></span>
-                <svg class="ship-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="1" y="3" width="15" height="13" rx="1"/>
-                  <path d="M16 8h4l3 3v5h-7V8z"/>
-                  <circle cx="5.5" cy="18.5" r="2.5"/>
-                  <circle cx="18.5" cy="18.5" r="2.5"/>
-                </svg>
-                <span class="ship-info">
-                  <span class="ship-name">Express Shipping</span>
-                  <span class="ship-days">2-3 business days</span>
-                </span>
-                <span class="ship-price">$24.99</span>
-              </label>
-
-              <label class="ship-card" for="ship-2">
-                <input type="radio" class="radio-native" name="shipping" id="ship-2" value="2">
-                <span class="radio-circle" aria-hidden="true"></span>
-                <svg class="ship-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 2 11 13"/>
-                  <path d="M22 2 15 22l-4-9-9-4 20-7z"/>
-                </svg>
-                <span class="ship-info">
-                  <span class="ship-name">Overnight Delivery</span>
-                  <span class="ship-days">1 business day</span>
-                </span>
-                <span class="ship-price">$49.99</span>
-              </label>
+            <div class="cards-grid" id="shippingMethodCards">
+              <!-- Rendered by JS based on carrier selection -->
             </div>
           </fieldset>
-
-          <!-- Special Instructions -->
-          <div class="special-block">
-            <label class="special-title" for="special-instructions">Special Instructions (Optional)</label>
-            <textarea class="special-textarea" id="special-instructions" name="special-instructions" placeholder="e.g., Gate code, specific loading dock, etc."></textarea>
-          </div>
 
           <!-- CTA -->
           <div class="cta-block">
@@ -685,7 +567,7 @@
                 <line x1="3" y1="8" x2="13" y2="8"/><polyline points="8.5 3.5 13 8 8.5 12.5"/>
               </svg>
             </button>
-            <button class="btn-secondary" onclick="window.location='parts-catalogue.html'">Back to Parts Book</button>
+            <button class="btn-secondary" onclick="window.location='cart.html'">Back to Cart</button>
           </div>
         </div><!-- /checkout-left -->
 
@@ -696,7 +578,6 @@
               <span class="summary-title">Order Summary</span>
               <a href="cart.html" class="edit-cart-link" id="editCartLink">Edit Cart</a>
             </div>
-
             <div class="summary-rows">
               <div class="summary-row">
                 <span class="lbl">Items (3)</span>
@@ -716,9 +597,7 @@
                 <span class="val discount">(-) $42.50</span>
               </div>
             </div>
-
             <div class="summary-divider"></div>
-
             <div class="total-row">
               <span class="total-label">Total</span>
               <div class="total-right">
@@ -726,7 +605,6 @@
                 <span class="total-excl">excl. shipping</span>
               </div>
             </div>
-
             <div class="secured-note">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -746,58 +624,131 @@
   </div><!-- /page-content -->
 
   <script>
-    var selectedAddress  = 0;
-    var selectedShipping = 1;
-    var addrCount = 2;
+    var selectedShipping = 0;
 
-    document.addEventListener('DOMContentLoaded', function() { onCarrierChange(); updateContinueBtn(); });
+    var SHIP_TRUCK = '<svg class="ship-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+    var SHIP_PLANE = '<svg class="ship-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
 
-    document.querySelectorAll('input[name="address"]').forEach(function (r) {
-      r.addEventListener('change', function () { selectedAddress = parseInt(this.value, 10); });
-    });
-    document.querySelectorAll('input[name="shipping"]').forEach(function (r) {
-      r.addEventListener('change', function () {
-        selectedShipping = parseInt(this.value, 10);
-        updateShippingDisplay();
-      });
-    });
+    var CARRIER_METHODS = {
+      prepaid: [
+        { name: 'Next Day Air',      days: '1 business day'         },
+        { name: '2-Day Air',         days: '2 business days'        },
+        { name: '3-Day Select',      days: '3 business days'        },
+        { name: 'Ground',            days: '5–7 business days' }
+      ],
+      fedex: [
+        { name: 'FedEx Overnight',     days: '1 business day'         },
+        { name: 'FedEx 2Day',          days: '2 business days'        },
+        { name: 'FedEx Express Saver', days: '3 business days'        },
+        { name: 'FedEx Ground',        days: '5–7 business days' }
+      ],
+      ups: [
+        { name: 'UPS Next Day Air',  days: '1 business day'         },
+        { name: 'UPS 2nd Day Air',   days: '2 business days'        },
+        { name: 'UPS 3 Day Select',  days: '3 business days'        },
+        { name: 'UPS Ground',        days: '5–7 business days' }
+      ],
+      machinedown: [
+        { name: 'Next Day Air',       days: '1 business day',                   plane: false },
+        { name: '2-Day Air',          days: '2 business days',                  plane: false },
+        { name: '3-Day Select',       days: '3 business days',                  plane: false },
+        { name: 'Ground',             days: '5–7 business days',           plane: false },
+        { name: 'Expedited Delivery', days: 'Same day / next available flight', plane: true  }
+      ],
+      other: null
+    };
+
+    function getCarrier() {
+      var r = document.querySelector('input[name="carrier"]:checked');
+      return r ? r.value : 'prepaid';
+    }
 
     function onCarrierChange() {
-      var carrier     = document.getElementById('acct-carrier').value;
-      var wrap        = document.getElementById('acctNumberWrap');
-      var acctNote    = document.getElementById('acctNote');
-      var prepaidNote = document.getElementById('prepaidNote');
-      var input       = document.getElementById('acct-number');
-      var isPrepaid   = (carrier === 'okuma');
+      var carrier       = getCarrier();
+      var isPrepaid     = carrier === 'prepaid';
+      var isOther       = carrier === 'other';
+      var isMachineDown = carrier === 'machinedown';
+      var needsAcct     = !isPrepaid && !isOther;
 
-      /* Prepaid: warehouse note visible, account fields hidden, prices hidden */
-      prepaidNote.classList.toggle('show', isPrepaid);
-      wrap.classList.toggle('show', !isPrepaid);
-      acctNote.classList.toggle('show', !isPrepaid);
-      document.body.classList.toggle('prepaid-active', isPrepaid);
+      document.getElementById('prepaidNote').classList.toggle('show', isPrepaid);
+      document.getElementById('acctNumberWrap').classList.toggle('show', needsAcct);
+      document.getElementById('contactNameWrap').classList.toggle('show', isMachineDown);
+      document.getElementById('contactPhoneWrap').classList.toggle('show', isMachineDown);
+      document.getElementById('acctNote').classList.toggle('show', needsAcct);
+      document.getElementById('otherCarrierNote').classList.toggle('show', isOther);
 
-      if (isPrepaid) input.value = '';
+      var section = document.getElementById('shippingMethodSection');
+      section.style.display = isOther ? 'none' : '';
+
+      if (!isOther) { renderShippingMethods(carrier); }
+
+      if (isPrepaid || isOther) { document.getElementById('acct-number').value = ''; }
+      if (!isMachineDown) {
+        document.getElementById('contact-name').value = '';
+        document.getElementById('contact-phone').value = '';
+      }
+
       updateContinueBtn();
     }
 
-    function onAcctNumberChange() {
-      updateContinueBtn();
+    function renderShippingMethods(carrier) {
+      var methods = CARRIER_METHODS[carrier];
+      if (!methods) return;
+
+      var grid = document.getElementById('shippingMethodCards');
+      grid.innerHTML = '';
+      selectedShipping = 0;
+
+      methods.forEach(function(m, i) {
+        var label = document.createElement('label');
+        label.className = 'ship-card';
+        label.setAttribute('for', 'ship-' + i);
+
+        label.innerHTML =
+          '<input type="radio" class="radio-native" name="shipping" id="ship-' + i + '" value="' + i + '"' + (i === 0 ? ' checked' : '') + '>' +
+          '<span class="radio-circle" aria-hidden="true"></span>' +
+          (m.plane ? SHIP_PLANE : SHIP_TRUCK) +
+          '<span class="ship-info"><span class="ship-name">' + m.name + '</span><span class="ship-days">' + m.days + '</span></span>';
+
+        label.querySelector('input').addEventListener('change', function() {
+          selectedShipping = parseInt(this.value, 10);
+        });
+
+        grid.appendChild(label);
+      });
     }
 
     function updateContinueBtn() {
-      var carrier   = document.getElementById('acct-carrier').value;
-      var acctNum   = document.getElementById('acct-number').value.trim();
-      var isPrepaid = (carrier === 'okuma');
-      var ready     = isPrepaid || acctNum.length > 0;
-      document.getElementById('btnContinue').disabled = !ready;
+      var carrier       = getCarrier();
+      var isPrepaid     = carrier === 'prepaid';
+      var isOther       = carrier === 'other';
+      var isMachineDown = carrier === 'machinedown';
+
+      var acctVal  = (document.getElementById('acct-number').value  || '').trim();
+      var nameVal  = (document.getElementById('contact-name').value  || '').trim();
+      var phoneVal = (document.getElementById('contact-phone').value || '').trim();
+
+      var ready;
+      if (isPrepaid || isOther) {
+        ready = true;
+      } else if (isMachineDown) {
+        ready = acctVal.length > 0 && nameVal.length > 0 && phoneVal.length > 0;
+      } else {
+        ready = acctVal.length > 0;
+      }
+
+      var btn = document.getElementById('btnContinue');
+      if (btn) btn.disabled = !ready;
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      onCarrierChange();
+    });
   </script>
 
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• FOOTER â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <!-- ═══════════════ FOOTER ═══════════════ -->
   <div id="okuma-auth-footer"></div>
   <script src="auth.js"></script>
-
-
   <script src="components.js"></script>
   <script>
     function toggleCartAcc() {
@@ -810,69 +761,8 @@
     (function () {
       var s; try { s = JSON.parse(sessionStorage.getItem('okuma_session')); } catch(e) {}
       var isDealer = s && s.role === 'dealer';
-      var cust = localStorage.getItem('okmSelectedCustomer') || '';
-      if (isDealer && cust) {
-        var label = document.querySelector('.cart-acc__label');
-        if (label) label.textContent = cust + "'s Cart";
-      }
       var editLink = document.getElementById('editCartLink');
       if (editLink && isDealer) editLink.href = 'dealer-cart.html';
-    })();
-  </script>
-
-  <script>
-    (function () {
-      document.querySelectorAll('.acct-field').forEach(function (wrap) {
-        var sel = wrap.querySelector('.acct-select');
-        if (!sel) return;
-
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'csd-btn';
-
-        var panel = document.createElement('div');
-        panel.className = 'csd-panel';
-
-        function syncBtn() {
-          var opt = sel.options[sel.selectedIndex];
-          btn.textContent = opt ? opt.text.trim() : '';
-        }
-
-        function buildPanel() {
-          panel.innerHTML = '';
-          Array.from(sel.options).forEach(function (opt) {
-            var item = document.createElement('div');
-            item.className = 'csd-item' + (opt.selected ? ' csd-selected' : '');
-            item.textContent = opt.text.trim();
-            item.addEventListener('click', function () {
-              sel.value = opt.value;
-              sel.dispatchEvent(new Event('change'));
-              syncBtn();
-              buildPanel();
-              panel.classList.remove('open');
-            });
-            panel.appendChild(item);
-          });
-        }
-
-        btn.addEventListener('click', function () {
-          buildPanel();
-          panel.classList.toggle('open');
-        });
-
-        document.addEventListener('click', function (e) {
-          if (!wrap.contains(e.target)) panel.classList.remove('open');
-        });
-
-        window.addEventListener('scroll', function () {
-          panel.classList.remove('open');
-        }, { passive: true });
-
-        sel.style.display = 'none';
-        wrap.appendChild(btn);
-        wrap.appendChild(panel);
-        syncBtn();
-      });
     })();
   </script>
 </body>

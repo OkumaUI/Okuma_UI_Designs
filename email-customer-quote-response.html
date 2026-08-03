@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Your Quote Has Been Updated – Okuma Parts Portal</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-collapse: collapse; }
+    img { -ms-interpolation-mode: bicubic; border: 0; line-height: 100%; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background:#F0F1F3; }
+
+    .email-wrapper { background-color:#F0F1F3; padding:40px 16px; }
+    .email-card { background-color:#FFFFFF; max-width:620px; margin:0 auto; overflow:hidden; box-shadow:0px 2px 10px rgba(0,0,0,0.10); }
+
+    .email-header { background-color:#1656C6; padding:22px 32px; display:flex; align-items:center; justify-content:space-between; }
+    .email-header__logo { height:32px; width:auto; display:block; }
+    .email-header__title { color:#FFFFFF; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; text-align:right; }
+
+    .type-tag { background:#0F3E93; padding:8px 32px; }
+    .type-tag span { color:#BFD4FA; font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; }
+
+    .success-bar { background-color:#E9F6EC; padding:16px 32px; display:flex; align-items:flex-start; gap:12px; }
+    .success-icon { width:22px; height:22px; min-width:22px; border-radius:50%; background:#2E8B4C; color:#FFFFFF; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+    .success-title { color:#1E7A3C; font-size:14px; font-weight:700; margin:0 0 2px; }
+    .success-sub { color:#3E7350; font-size:13px; margin:0; line-height:1.4; }
+
+    .email-body { padding:28px 32px 8px; }
+
+    .meta-row { display:flex; justify-content:space-between; align-items:flex-end; margin:0 0 0; padding-bottom:16px; border-bottom:2px solid #1656C6; }
+    .meta-id { color:#1656C6; font-size:20px; font-weight:700; margin:0 0 2px; }
+    .meta-label { color:#8A8A8A; font-size:12px; margin:0; }
+    .meta-right { text-align:right; }
+    .meta-date { color:#3C3C3C; font-size:13px; margin:0 0 2px; }
+    .meta-order { color:#8A8A8A; font-size:12px; margin:0; }
+
+    .section-label { color:#1656C6; font-size:12px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; margin:20px 0 10px; }
+
+    .machine-bar { background:#EEF3FE; border:1px solid #D6E3FA; padding:12px 16px; margin:16px 0 0; font-size:13px; color:#3A4A63; }
+    .machine-bar .tag { color:#1656C6; font-weight:700; font-size:11px; letter-spacing:0.4px; text-transform:uppercase; margin-right:8px; }
+    .machine-bar .sep { color:#B7C4DC; margin:0 8px; }
+
+    /* ITEM RESPONSE ROWS */
+    .item-list { margin:8px 0 4px; }
+    .item-row { padding:18px 0; border-bottom:1px solid #EDEDED; }
+    .item-row:last-child { border-bottom:none; }
+    .item-name { font-size:14px; font-weight:700; color:#1E1E1E; margin:0 0 2px; }
+    .item-meta { font-size:12px; color:#8A8A8A; margin:0; }
+
+    .resp-card { margin-top:10px; padding:12px 14px; border-radius:2px; }
+    .resp-card.price   { background:#E9F6EC; border-left:3px solid #2E8B4C; }
+    .resp-card.partno  { background:#FFF6DC; border-left:3px solid #C99A1E; }
+    .resp-card.invalid { background:#FDECEA; border-left:3px solid #C4402F; }
+
+    .resp-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin:0 0 8px; }
+    .resp-label.price   { color:#1E7A3C; }
+    .resp-label.partno  { color:#8A6A14; }
+    .resp-label.invalid { color:#A3291B; }
+
+    .resp-price-row { display:flex; align-items:baseline; gap:6px; }
+    .resp-price { font-size:18px; font-weight:700; color:#1E1E1E; }
+    .resp-price-unit { font-size:12px; color:#5A5A5A; }
+
+    .resp-partno-row { font-size:13px; color:#3C3C3C; }
+    .resp-partno-sub { color:#8A8A8A; font-size:11px; text-transform:uppercase; letter-spacing:0.3px; margin:0 0 4px; }
+    .partno-old { color:#B0B0B0; text-decoration:line-through; font-size:13px; margin-right:8px; }
+    .partno-new { font-weight:700; color:#1E1E1E; font-size:14px; }
+
+    .resp-reason { font-size:13px; color:#7A3025; line-height:1.5; }
+
+    .note-box { padding:12px 14px; font-size:12.5px; line-height:1.5; display:flex; gap:8px; }
+    .note-box.dealer { background:#F5F7FB; border-left:3px solid #1656C6; color:#3C3C3C; margin:20px 0; }
+    .note-box.dealer .note-label { display:block; color:#1656C6; font-size:10px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; margin-bottom:4px; }
+    .note-icon { min-width:16px; }
+
+    .summary-box { background:#F5F7FB; padding:16px 18px; margin:4px 0 24px; }
+    .summary-row { display:flex; justify-content:space-between; font-size:13px; color:#4A4A4A; padding:4px 0; }
+    .summary-row .val { color:#2E2E2E; font-weight:700; }
+    .summary-divider { border:none; border-top:1px solid #E2E2E2; margin:8px 0; }
+    .summary-total { display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:#1656C6; }
+    .summary-note { font-size:11.5px; color:#8A8A8A; margin-top:8px; line-height:1.5; }
+
+    .email-footer { background-color:#22242A; padding:20px 32px; display:flex; justify-content:space-between; align-items:flex-start; }
+    .footer-left { color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.3px; }
+    .footer-addr { color:#B7BAC2; font-size:11px; margin:4px 0 0; line-height:1.6; }
+    .footer-right { color:#B7BAC2; font-size:11px; text-align:right; line-height:1.6; }
+  </style>
+</head>
+<body>
+
+  <div class="email-wrapper">
+    <div class="email-card">
+
+      <!-- HEADER -->
+      <div class="email-header">
+        <img src="images/okuma-logo.png" alt="Okuma" class="email-header__logo" style="filter:brightness(0) invert(1);" />
+        <div class="email-header__title">Quote Response</div>
+      </div>
+      <div class="type-tag"><span>Dealer Response to Your Quote Request</span></div>
+
+      <!-- SUCCESS BAR -->
+      <div class="success-bar">
+        <div class="success-icon">&#10003;</div>
+        <div>
+          <p class="success-title">Your Quote Has Been Reviewed</p>
+          <p class="success-sub">Apex Machining has responded to your quote request. See the details for each part below.</p>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="email-body">
+
+        <div class="meta-row">
+          <div>
+            <p class="meta-id">#QUO-2026-00147</p>
+            <p class="meta-label">Quote Reference Number</p>
+          </div>
+          <div class="meta-right">
+            <p class="meta-date">July 27, 2026</p>
+            <p class="meta-order">Responded by: Apex Machining</p>
+          </div>
+        </div>
+
+        <div class="machine-bar">
+          <span class="tag">For Machine</span>LU300-M<span class="sep">|</span>Serial No: M5-2891-K
+        </div>
+
+        <p class="section-label">Dealer&rsquo;s Response — 3 Items</p>
+        <div class="item-list">
+
+          <!-- ITEM 1: PRICE ADDED -->
+          <div class="item-row">
+            <p class="item-name">Spindle Oil Seal</p>
+            <p class="item-meta">P/N: SOS-0180-B &nbsp;|&nbsp; Qty: 1</p>
+            <div class="resp-card price">
+              <p class="resp-label price">&#10003; Price Added</p>
+              <div class="resp-price-row">
+                <span class="resp-price">$290.00</span>
+                <span class="resp-price-unit">/ ea</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ITEM 2: CORRECTED PART NUMBER -->
+          <div class="item-row">
+            <p class="item-name">Axis Limit Switch</p>
+            <p class="item-meta">P/N: LSW-2200-NC &nbsp;|&nbsp; Qty: 2</p>
+            <div class="resp-card partno">
+              <p class="resp-label partno">&#8593; Corrected Part Number</p>
+              <p class="resp-partno-sub">Replacement Part No.</p>
+              <div class="resp-partno-row">
+                <span class="partno-old">LSW-2200-NC</span>
+                <span class="partno-new">LSW-2200-NO</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ITEM 3: INVALID -->
+          <div class="item-row">
+            <p class="item-name">Chip Conveyor Belt</p>
+            <p class="item-meta">P/N: CCB-0500-H &nbsp;|&nbsp; Qty: 1</p>
+            <div class="resp-card invalid">
+              <p class="resp-label invalid">&#10007; Invalid — Not Available</p>
+              <p class="resp-reason">This part is not available for quoting on the LU300-M (Serial No: M5-2891-K). Please contact your dealer for compatible options.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- DEALER MESSAGE -->
+        <div class="note-box dealer">
+          <div class="note-icon">&#128172;</div>
+          <div>
+            <span class="note-label">Message from Apex Machining</span>
+            Hi James, item 1 is confirmed at the price above. Item 2's correct part number for your serial range is LSW-2200-NO. Item 3 is not available for this machine — please reach out and we'll help find a compatible option.
+          </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="summary-box">
+          <div class="summary-row"><span>Priced Items</span><span class="val">1 of 3</span></div>
+          <div class="summary-row"><span>Items Needing Your Attention</span><span class="val">2 of 3</span></div>
+          <hr class="summary-divider" />
+          <div class="summary-total"><span>Priced Subtotal</span><span>$290.00</span></div>
+          <p class="summary-note">Corrected and invalid items are excluded from the subtotal. Contact your dealer to resolve these before proceeding.</p>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="email-footer">
+        <div>
+          <div class="footer-left">OKUMA AMERICA CORPORATION</div>
+          <div class="footer-addr">11900 Westhall Drive, Charlotte, NC 28278 | P 704.588.7000</div>
+        </div>
+        <div class="footer-right">
+          okuma.com<br />
+          #QUO-2026-00147
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

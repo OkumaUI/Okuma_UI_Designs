@@ -188,6 +188,8 @@
       transition: background 0.15s;
     }
     .btn-primary:hover { background: #0052A3; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary:disabled:hover { background: #005EB8; }
 
     /* ===== ORDER SUMMARY SIDEBAR ===== */
     .checkout-right { width: 440px; flex-shrink: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -467,6 +469,15 @@
                 <label class="field-label" for="po-number">Enter PO Number</label>
                 <input type="text" class="field-input" id="po-number" name="po-number" value="123456789">
               </div>
+              <div class="billing-row" style="padding-top: 16px;">
+                <input type="checkbox" class="billing-checkbox-native" id="tc-agree" name="tc-agree">
+                <label class="checkbox-custom" for="tc-agree">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </label>
+                <label class="billing-label" for="tc-agree">I have read <a href="#" onclick="return false;" style="color: #005EB8; text-decoration: underline;">Terms and Conditions</a></label>
+              </div>
             </div>
 
             <!-- ===== CREDIT / DEBIT CARD ===== -->
@@ -532,7 +543,7 @@
 
           <!-- CTA -->
           <div class="cta-block">
-            <button class="btn-primary" onclick="savePaymentAndContinue()">
+            <button class="btn-primary" id="continueBtn" disabled onclick="savePaymentAndContinue()">
               Continue to Review Order
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="3" y1="8" x2="13" y2="8"/><polyline points="8.5 3.5 13 8 8.5 12.5"/>
@@ -641,11 +652,27 @@
         poForm.style.display = 'block';
       }
       selectedPayment = tab;
+      updateContinueBtn();
+    }
+
+    function updateContinueBtn() {
+      var btn = document.getElementById('continueBtn');
+      if (!btn) return;
+      if (selectedPayment !== 'po') {
+        btn.disabled = false;
+        return;
+      }
+      var poVal = (document.getElementById('po-number').value || '').trim();
+      var tcChecked = document.getElementById('tc-agree').checked;
+      btn.disabled = !(poVal && tcChecked);
     }
 
     document.querySelectorAll('input[name="payment"]').forEach(function (r) {
       r.addEventListener('change', function () { switchTab(this.value); });
     });
+
+    document.getElementById('po-number').addEventListener('input', updateContinueBtn);
+    document.getElementById('tc-agree').addEventListener('change', updateContinueBtn);
   </script>
 
   <div id="okuma-auth-footer"></div>

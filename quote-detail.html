@@ -187,6 +187,7 @@
     .btn-det--danger  { background: #fff; color: #C0392B; border-color: #C0392B; }
     .btn-det--danger:hover { background: #FFF5F5; }
     .btn-det svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-det--auto { width: auto; padding: 0 16px; }
     .support-link {
       display: flex; align-items: center; justify-content: center; gap: 6px;
       font-size: 13px; color: #717171; text-decoration: none; padding: 6px 0;
@@ -382,6 +383,7 @@
           <span class="page-head__meta" id="pgMeta"></span>
         </div>
         <span id="pgBadge"></span>
+        <div id="pgCancelBtn" style="flex-shrink:0;"></div>
       </div>
 
       <div id="quoteContent"></div>
@@ -852,16 +854,8 @@
         setTimeout(function() {
           var badge = document.getElementById('pgBadge');
           if (badge) badge.innerHTML = '<span class="status-badge status-badge--closed"><span class="dot"></span>Closed</span>';
-          var actAside = document.getElementById('asideActions');
-          if (actAside) {
-            var icoCart = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="5.5" cy="11.5" r="1"/><circle cx="10.5" cy="11.5" r="1"/><path d="M1 1h2l1.5 7h6l1.5-6H4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-            actAside.innerHTML =
-              '<a href="cart.html" class="btn-det btn-det--primary">' + icoCart + 'View Cart</a>' +
-              '<a href="#" class="support-link" onclick="return false;">' +
-                '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M6.5 6v2M6.5 4a1 1 0 1 1 0 2.01"/></svg>' +
-                'Contact Support' +
-              '</a>';
-          }
+          var cancelBtnEl = document.getElementById('pgCancelBtn');
+          if (cancelBtnEl) cancelBtnEl.innerHTML = '';
         }, 1600);
       }
     }
@@ -932,28 +926,25 @@
       var effectiveStatus = (q.status === 'open') ? 'open' : (lsStatus || q.status);
       document.getElementById('pgBadge').innerHTML = badge(effectiveStatus);
 
+      /* cancel button in page header */
+      var _cancelBtnEl = document.getElementById('pgCancelBtn');
+      if (_cancelBtnEl) {
+        if (effectiveStatus === 'open' || effectiveStatus === 'responded') {
+          var _icoX = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+          _cancelBtnEl.innerHTML = '<button class="btn-det btn-det--danger btn-det--auto" onclick="openWithdrawModal()">' + _icoX + 'Cancel Quote</button>';
+        } else if (effectiveStatus === 'closed' && q.closeReason !== 'ordered') {
+          var _icoNew = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+          _cancelBtnEl.innerHTML = '<a href="my-quotes.html" class="btn-det btn-det--outline btn-det--auto">' + _icoNew + 'Request New Quote</a>';
+        } else {
+          _cancelBtnEl.innerHTML = '';
+        }
+      }
+
       /* check for dealer response data — fall back to embedded static data */
       var dealerResp = lsGet('okuma_dealer_response_' + q.num) || q.dealerResponse || null;
       var isResponded = (effectiveStatus === 'responded' || effectiveStatus === 'closed') && dealerResp;
 
-      /* patch q.steps for timeline if status overridden */
-      var stepsForTimeline = q.steps;
-      if (lsStatus === 'responded' && q.status !== 'open') {
-        stepsForTimeline = [
-          { label: 'Open',      date: q.submitted,         s: 'done'   },
-          { label: 'Responded', date: dealerResp ? dealerResp.submittedAt : 'Jul 03, 2026', s: 'active' },
-          { label: 'Closed',    date: '—',                 s: 'pending'}
-        ];
-      }
-      if (lsStatus === 'closed' && q.status === 'responded') {
-        stepsForTimeline = [
-          { label: 'Open',      date: q.submitted,         s: 'done' },
-          { label: 'Responded', date: dealerResp ? dealerResp.submittedAt : '—', s: 'done' },
-          { label: 'Closed',    date: 'Jul 03, 2026',      s: 'done' }
-        ];
-      }
-
-      var html = renderBanner(q, effectiveStatus) + renderTimelineSteps(stepsForTimeline);
+      var html = renderBanner(q, effectiveStatus);
       html += '<div class="detail-layout">';
 
       if (isResponded) {
@@ -961,14 +952,13 @@
           renderRespondedItems(q, dealerResp, effectiveStatus) +
           renderMsgThread(q, dealerResp) +
           '</div>';
-        html += '<div class="detail-aside">' +
-          renderRespondedSummary(q, dealerResp) +
-          '<div id="asideActions">' + renderActions(q, effectiveStatus) + '</div>' +
-          '</div>';
+        if (effectiveStatus === 'closed' && q.closeReason === 'ordered') {
+          html += '<div class="detail-aside">' +
+            '<div id="asideActions">' + renderActions(q, effectiveStatus) + '</div>' +
+            '</div>';
+        }
       } else {
         html += '<div class="detail-main">' + renderItems(q) + renderCustomerNote(q) + '</div>';
-        html += '<div class="detail-aside">' + renderSummary(q) + renderNote(q) +
-          '<div id="asideActions">' + renderActions(q, effectiveStatus) + '</div>' + '</div>';
       }
 
       html += '</div>';
@@ -1268,30 +1258,13 @@
       var s = effectiveStatus || q.status;
       var html = '<div class="action-stack">';
 
-      var icoCart = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="11.5" r="1"/><circle cx="10.5" cy="11.5" r="1"/><path d="M1 1h2l1.5 7h6l1.5-6H4"/></svg>';
-      var icoWithdraw = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-      var icoNew = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       var icoArrow = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h9M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       var icoDl = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v8M4 7l3 3.5L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11v1A1.5 1.5 0 0 0 2.5 13.5h9A1.5 1.5 0 0 0 13 12v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
-      if (s === 'responded') {
-        html += '<a href="cart.html" class="btn-det btn-det--primary">' + icoCart + 'View Cart</a>';
-        html += '<button class="btn-det btn-det--danger" onclick="openWithdrawModal()">' + icoWithdraw + 'Cancel Quote</button>';
-      } else if (s === 'open') {
-        html += '<span class="btn-det btn-det--primary" style="opacity:0.35;cursor:not-allowed;" aria-disabled="true">' + icoCart + 'View Cart</span>';
-        html += '<button class="btn-det btn-det--danger" onclick="openWithdrawModal()">' + icoWithdraw + 'Cancel Quote</button>';
-      } else if (s === 'closed' && q.closeReason === 'ordered') {
+      if (s === 'closed' && q.closeReason === 'ordered') {
         html += '<a href="order-detail.html?id=' + q.linkedOrderId + '" class="btn-det btn-det--primary">' + icoArrow + 'View Order</a>';
         html += '<a href="#" class="btn-det btn-det--outline" onclick="return false;">' + icoDl + 'Download Quote (PDF)</a>';
-      } else if (s === 'closed') {
-        html += '<span class="btn-det btn-det--primary" style="opacity:0.35;cursor:not-allowed;" aria-disabled="true">' + icoCart + 'View Cart</span>';
-        html += '<a href="my-quotes.html" class="btn-det btn-det--outline">' + icoNew + 'Request New Quote</a>';
       }
-
-      html += '<a href="#" class="support-link" onclick="return false;">' +
-        '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M6.5 6v2M6.5 4a1 1 0 1 1 0 2.01"/></svg>' +
-        'Contact Support' +
-        '</a>';
 
       html += '</div>';
       return html;

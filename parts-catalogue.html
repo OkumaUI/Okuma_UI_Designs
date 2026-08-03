@@ -11,24 +11,27 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Fix viewport overflow so the auth footer doesn't bleed into the split-pane view.
+       Setting overflow:hidden on body alone propagates to the html viewport in browsers,
+       which doesn't clip children. Both must be set. */
     body {
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       background: #F9F9F9;
       color: #1A1A1A;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
+
+    /* Footer isn't meaningful in the full-screen split-pane app view.
+       components.js calls replace() which inserts <footer class="auth-footer">
+       and removes the #okuma-auth-footer placeholder — target the injected class. */
+    .auth-footer { display: none; }
+
 
     /* â”€â”€ MAIN CONTENT AREA â”€â”€ */
     .content-area {
       flex: 1;
       background: #FAFAFA;
-      padding: 24px 32px 48px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
-      overflow-y: auto;
     }
 
     /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -207,7 +210,7 @@
       border-radius: 4px;
       overflow: hidden;
       position: relative;
-      height: 553px;
+      height: 500px;
     }
 
     .zoom-controls {
@@ -696,6 +699,10 @@
       border-radius: 4px;
       overflow: hidden;
       position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .parts-table {
@@ -990,9 +997,12 @@
     /* Table scrolls horizontally inside its box; the page never scrolls horizontally */
     .parts-table-scroll {
       overflow-x: auto;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
       position: relative;
+      flex: 1;
+      min-height: 0;
     }
     /* Fade-right hint — signals there are more columns to swipe to */
     .parts-table-scroll::after {
@@ -1015,17 +1025,17 @@
 
     /* Tablet: filters drop to 2 columns */
     @media (max-width: 1024px) {
-      .content-area { padding: 20px 24px 40px; }
+      .pb-topbar { padding: 20px 24px 0; }
+      .pb-split { padding: 10px 24px 20px; }
       .filter-bar { grid-template-columns: repeat(2, 1fr); gap: 20px; }
-      .diagram-viewer { height: 460px; }
     }
 
-    /* Mobile: filters stack to 1 column, diagram full-width + shorter, tighter padding */
+    /* Mobile: filters stack to 1 column, tighter padding */
     @media (max-width: 768px) {
-      .content-area { padding: 16px 16px 32px; gap: 20px; }
+      .pb-topbar { padding: 16px 16px 0; gap: 16px; }
+      .pb-split { padding: 8px 16px 16px; }
       .machine-title { font-size: 24px; }
       .sheet-heading { font-size: 22px; }
-      .diagram-viewer { height: 380px; }
       .lock-text { font-size: 18px; }
       /* font-size 16px prevents iOS from auto-zooming the page on select focus */
       .filter-select { font-size: 16px; }
@@ -1048,9 +1058,9 @@
     }
 
     @media (max-width: 480px) {
-      .content-area { padding: 16px 12px 28px; }
+      .pb-topbar { padding: 12px 12px 0; }
+      .pb-split { padding: 6px 12px 12px; }
       .machine-title { font-size: 22px; }
-      .diagram-viewer { height: 320px; }
       .modal-part-row { flex-direction: column; }
       .modal-cta-row { flex-direction: column; }
       .btn-continue, .btn-view-cart { width: 100%; flex: none; }
@@ -1126,6 +1136,149 @@
     .csd-item.csd-indented { padding-left: 22px; }
     .csd-item.csd-placeholder { color: #757575; cursor: default; }
     .csd-item:not(.csd-placeholder):hover { background: #EEF4FF; }
+    /* ── TOP BAR ── */
+    .pb-topbar {
+      flex-shrink: 0;
+      padding: 24px 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── LAYOUT CONTROLS ── */
+    .pb-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 4px;
+    }
+
+    .pb-controls__label {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      color: #4B4B4B;
+    }
+
+    .pb-mode-toggle {
+      display: flex;
+      border: 1px solid #DEDEDE;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pb-mode-toggle button {
+      border: none;
+      background: #fff;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 14px;
+      cursor: pointer;
+      color: #4B4B4B;
+    }
+
+    .pb-mode-toggle button.active { background: #005EB8; color: #fff; }
+    .pb-mode-toggle button + button { border-left: 1px solid #DEDEDE; }
+    .pb-mode-toggle button:hover:not(.active) { background: #EEF4FF; }
+
+    /* ── SPLIT PANE ── */
+    .pb-split {
+      display: flex;
+      padding: 12px 32px 24px;
+      gap: 0;
+    }
+
+    .pb-split.dir-column { flex-direction: column; }
+    .pb-split.dir-row    { flex-direction: row; }
+
+    .pb-pane-diagram {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pb-split.dir-column .pb-pane-diagram { flex-basis: 55%; }
+    .pb-split.dir-row    .pb-pane-diagram { flex-basis: 52%; }
+
+    .pb-pane-table {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .pb-split.dir-row .pb-pane-table { padding-top: 0; padding-left: 24px; }
+    .pb-split.dir-column .pb-pane-table,
+    .pb-split.dir-row    .pb-pane-table { flex: 1; }
+
+    /* In stacked mode the page scrolls naturally; give the table wrapper a fixed
+       height (header 37px + 4 rows × 52px = 245px) so it always shows 4 rows. */
+    .pb-split.dir-column #parts-table-wrapper { height: 245px; flex: none; }
+
+    /* ── DRAGGABLE DIVIDER ── */
+    .pb-divider {
+      flex-shrink: 0;
+      background: transparent;
+      position: relative;
+      z-index: 5;
+    }
+
+    .pb-split.dir-column .pb-divider { height: 16px; margin: -8px 0; cursor: row-resize; }
+    .pb-split.dir-row    .pb-divider { width: 16px;  margin: 0 -8px; cursor: col-resize; }
+
+    .pb-divider::after {
+      content: "";
+      position: absolute;
+      background: #DEDEDE;
+      border-radius: 2px;
+    }
+
+    .pb-split.dir-column .pb-divider::after {
+      left: 50%; top: 50%;
+      width: 40px; height: 4px;
+      transform: translate(-50%, -50%);
+    }
+
+    .pb-split.dir-row .pb-divider::after {
+      top: 50%; left: 50%;
+      width: 4px; height: 40px;
+      transform: translate(-50%, -50%);
+    }
+
+    .pb-divider:hover::after, .pb-divider.dragging::after { background: #005EB8; }
+
+    /* ── POPUP ADDITIONS ── */
+    #popup-stock-badge { display: inline-block; margin-top: 6px; }
+
+    #popup-view-btn {
+      background: rgba(255,255,255,0.12);
+      width: 100%;
+      height: 28px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      margin-top: 8px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      transition: background 0.15s;
+    }
+    #popup-view-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* ── RESPONSIVE ADJUSTMENTS FOR SPLIT ── */
+    @media (max-width: 900px) {
+      .pb-split.dir-row { flex-direction: column !important; }
+      .pb-split.dir-row .pb-pane-diagram { flex-basis: 50% !important; }
+      .pb-split.dir-row .pb-divider { width: 100%; height: 16px; margin: -8px 0; cursor: row-resize; }
+      .pb-split.dir-row .pb-divider::after { left: 50%; top: 50%; width: 40px; height: 4px; transform: translate(-50%,-50%); }
+      .pb-split.dir-row .pb-pane-table { padding-left: 0; padding-top: 12px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1145,6 +1298,9 @@
 
     <!-- Main Content Area -->
     <main class="content-area">
+
+      <!-- TOP BAR: breadcrumb · machine info · filters · layout toggle -->
+      <div class="pb-topbar">
 
       <!-- BREADCRUMB -->
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -1262,7 +1418,24 @@
           </select>
         </div>
 
-      </div>
+      </div><!-- /.filter-bar -->
+
+        <!-- LAYOUT CONTROLS -->
+        <div class="pb-controls">
+          <span class="pb-controls__label">Layout:</span>
+          <div class="pb-mode-toggle">
+            <button type="button" id="btn-stacked" class="active">Stacked</button>
+            <button type="button" id="btn-side">Side by side</button>
+          </div>
+        </div>
+
+      </div><!-- /.pb-topbar -->
+
+      <!-- SPLIT PANE -->
+      <div class="pb-split dir-column" id="pb-split">
+
+        <!-- DIAGRAM PANE -->
+        <div class="pb-pane-diagram" id="pb-pane-diagram">
 
       <!-- EXPLODED DIAGRAM VIEWER -->
       <div class="diagram-viewer">
@@ -1302,7 +1475,14 @@
             <p class="lock-text" id="viewer-lock-text">Select a Group to get started</p>
           </div>
         </div>
-      </div>
+      </div><!-- /.diagram-viewer -->
+
+        </div><!-- /.pb-pane-diagram -->
+
+        <div class="pb-divider" id="pb-divider"></div>
+
+        <!-- TABLE PANE -->
+        <div class="pb-pane-table" id="pb-pane-table">
 
       <!-- SHEET HEADING -->
       <h2 class="sheet-heading" id="sheet-heading">PG Cover (7)</h2>
@@ -1327,7 +1507,11 @@
           </tbody>
         </table>
        </div>
-      </div>
+      </div><!-- /#parts-table-wrapper -->
+
+        </div><!-- /.pb-pane-table -->
+
+      </div><!-- /.pb-split -->
 
     </main>
   </div>
@@ -1428,11 +1612,13 @@
     <div id="popup-part-num"></div>
     <div id="popup-desc"></div>
     <div id="popup-price" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;color:#fff;margin-top:6px;"></div>
+    <span class="stock-badge" id="popup-stock-badge"></span>
     <div class="popup-stepper">
       <button id="popup-minus" type="button">&minus;</button>
       <input type="number" id="popup-qty" min="1" value="1">
       <button id="popup-plus" type="button">+</button>
     </div>
+    <button id="popup-view-btn" type="button">View in table</button>
     <button id="popup-add-btn" type="button">Add to Cart</button>
     <button id="popup-alt-btn" type="button">Suggested Alternatives &#x2192;</button>
   </div>
@@ -2128,6 +2314,13 @@
       popupPartNum.textContent = part.partNum;
       popupDesc.textContent = part.name;
       document.getElementById('popup-price').textContent = part.price ? '$' + part.price.toFixed(2) + ' / ea' : '';
+      const stockBadgeEl = document.getElementById('popup-stock-badge');
+      if (stockBadgeEl) {
+        const sc = part.status === 'in-stock' ? 'in-stock' : 'out-of-stock';
+        const sl = part.status === 'in-stock' ? 'In Stock' : part.status === 'back-order' ? 'Back Order' : 'Non-Sellable';
+        stockBadgeEl.className = 'stock-badge ' + sc;
+        stockBadgeEl.textContent = sl;
+      }
       if (part.status === 'non-sellable') {
         popupAddBtn.style.display = 'none';
         popupAltBtn.style.display = 'block';
@@ -2474,6 +2667,15 @@
 
     popup.addEventListener('click', (e) => e.stopPropagation());
 
+    // "View in table" button: scroll row into view then close popup
+    document.getElementById('popup-view-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      if (selectedPartId) {
+        scrollRowIntoView(selectedPartId);
+        hidePopup();
+      }
+    });
+
     document.getElementById('part-popup-close').addEventListener('click', function(e) {
       e.stopPropagation();
       hidePopup();
@@ -2571,6 +2773,99 @@
         syncBtn();
       });
     })();
+
+    // ── Stacked-mode layout helpers ────────────────────────────────────────
+    function resetPaneSizes() {
+      const split        = document.getElementById('pb-split');
+      const paneDiag     = document.getElementById('pb-pane-diagram');
+      const paneTable    = document.getElementById('pb-pane-table');
+      const tableWrapper = document.getElementById('parts-table-wrapper');
+      paneDiag.style.flex      = '';
+      paneDiag.style.flexBasis = '';
+      paneDiag.style.height    = '';
+      paneTable.style.flex     = '';
+      paneTable.style.height   = '';
+      tableWrapper.style.flex  = '';
+      tableWrapper.style.height = '';
+      split.style.overflowY    = '';
+    }
+
+    function initStackedLayout() {
+      const split    = document.getElementById('pb-split');
+      if (!split.classList.contains('dir-column')) return;
+      const paneDiag = document.getElementById('pb-pane-diagram');
+      // Set diagram to a fixed pixel height so flex-basis doesn't fall back to the
+      // CSS 55% rule. The page scrolls naturally; table height is handled via CSS.
+      paneDiag.style.flex      = 'none';
+      paneDiag.style.flexBasis = '500px';
+      paneDiag.style.height    = '500px';
+    }
+
+    // ── Layout toggle ──────────────────────────────────────────────────────
+    document.getElementById('btn-stacked').addEventListener('click', () => {
+      const split = document.getElementById('pb-split');
+      resetPaneSizes();
+      split.classList.remove('dir-row');
+      split.classList.add('dir-column');
+      document.getElementById('btn-stacked').classList.add('active');
+      document.getElementById('btn-side').classList.remove('active');
+      initStackedLayout();
+      requestAnimationFrame(positionPartPins);
+    });
+
+    document.getElementById('btn-side').addEventListener('click', () => {
+      const split = document.getElementById('pb-split');
+      resetPaneSizes();
+      split.classList.remove('dir-column');
+      split.classList.add('dir-row');
+      document.getElementById('btn-side').classList.add('active');
+      document.getElementById('btn-stacked').classList.remove('active');
+      requestAnimationFrame(positionPartPins);
+    });
+
+    // ── Draggable divider ──────────────────────────────────────────────────
+    (function () {
+      const split    = document.getElementById('pb-split');
+      const divider  = document.getElementById('pb-divider');
+      const paneDiag = document.getElementById('pb-pane-diagram');
+      let drag = null;
+
+      divider.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        divider.classList.add('dragging');
+        const isCol = split.classList.contains('dir-column');
+        // Delta-based drag: capture start position and diagram height once,
+        // then pointermove adjusts relative to that baseline — no offset math.
+        drag = {
+          isCol,
+          startY:      e.clientY,
+          startDiagH:  isCol ? paneDiag.getBoundingClientRect().height : 0
+        };
+        divider.setPointerCapture(e.pointerId);
+      });
+
+      divider.addEventListener('pointermove', e => {
+        if (!drag) return;
+        if (drag.isCol) {
+          const diagH = Math.max(80, drag.startDiagH + (e.clientY - drag.startY));
+          paneDiag.style.flexBasis = diagH + 'px';
+          paneDiag.style.height    = diagH + 'px';
+        } else {
+          const r   = split.getBoundingClientRect();
+          const pct = Math.min(80, Math.max(20, (e.clientX - r.left) / r.width * 100));
+          paneDiag.style.flexBasis = pct + '%';
+        }
+        requestAnimationFrame(positionPartPins);
+      });
+
+      divider.addEventListener('pointerup', () => {
+        if (drag) { divider.classList.remove('dragging'); drag = null; }
+      });
+    })();
+
+    // Initialise stacked layout on page load
+    initStackedLayout();
+
   </script>
 
 </body>

@@ -155,7 +155,7 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      min-width: 860px;
+      min-width: 720px;
     }
     .quotes-table thead tr { background: #F5F5F5; }
     .quotes-table th {
@@ -179,13 +179,12 @@
     .quotes-table tbody tr:last-child td { border-bottom: none; }
     .quotes-table tbody tr:hover { background: #FAFAFA; }
 
-    .col-quote   { width: 19%; }
-    .col-date    { width: 14%; }
-    .col-for     { width: 16%; font-weight: 400; }
-    .col-expiry  { width: 15%; }
-    .col-items   { width: 8%; }
-    .col-total   { width: 13%; }
-    .col-status  { width: 15%; }
+    .col-quote   { width: 22%; }
+    .col-date    { width: 16%; }
+    .col-for     { width: 18%; font-weight: 400; }
+    .col-expiry  { width: 18%; }
+    .col-items   { width: 10%; }
+    .col-status  { width: 16%; }
 
     .ordered-for-self     { color: #9E9E9E; font-style: italic; }
     .ordered-for-customer { color: #1A1A1A; font-weight: 500; }
@@ -198,9 +197,6 @@
       font-weight: 700;
       color: #005EB8;
     }
-
-    .col-total-val { font-weight: 700; }
-    .col-total-pending { color: #9E9E9E; font-style: italic; font-weight: 400; }
 
     /* ── EXPIRY URGENCY ── */
     .expiry-val { font-size: 13px; }
@@ -445,7 +441,6 @@
                 <th class="col-for" id="thOrderedFor" style="display:none">Ordered For</th>
                 <th class="col-expiry">Expiry Date</th>
                 <th class="col-items">Items</th>
-                <th class="col-total">Total</th>
                 <th class="col-status">Status</th>
               </tr>
             </thead>
@@ -553,13 +548,10 @@
         var pageItems = filteredQuotes.slice(start, start + PAGE_SIZE);
 
         if (filteredQuotes.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="' + (isDealer ? 7 : 6) + '"><div class="empty-state">No quotes found matching your search.</div></td></tr>';
+          tbody.innerHTML = '<tr><td colspan="' + (isDealer ? 6 : 5) + '"><div class="empty-state">No quotes found matching your search.</div></td></tr>';
         } else {
           tbody.innerHTML = pageItems.map(function (q) {
             var itemLabel = q.items === 1 ? '1 item' : q.items + ' items';
-            var totalCell = q.total !== null
-              ? '<span class="col-total-val">' + formatTotal(q.total) + '</span>'
-              : '<span class="col-total-pending">Pending</span>';
             var effectiveStatus = lsStatus(q.num) || q.status;
             var forCell = isDealer
               ? '<td class="col-for">' + (q.orderedFor
@@ -575,7 +567,6 @@
               forCell +
               '<td class="col-expiry">' + expiryCell(q) + '</td>' +
               '<td class="col-items">' + itemLabel + '</td>' +
-              '<td class="col-total">' + totalCell + '</td>' +
               '<td class="col-status">' + statusBadge(effectiveStatus) + '</td>' +
               '</tr>';
           }).join('');

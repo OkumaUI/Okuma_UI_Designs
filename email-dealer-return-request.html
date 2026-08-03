@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Customer Return Request – Okuma Dealer Portal</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-collapse: collapse; }
+    img { -ms-interpolation-mode: bicubic; border: 0; line-height: 100%; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background:#F0F1F3; }
+
+    .email-wrapper { background-color:#F0F1F3; padding:40px 16px; }
+    .email-card { background-color:#FFFFFF; max-width:600px; margin:0 auto; overflow:hidden; box-shadow:0px 2px 10px rgba(0,0,0,0.10); }
+
+    .email-header { background-color:#1656C6; padding:22px 32px; display:flex; align-items:center; justify-content:space-between; }
+    .email-header__logo { height:30px; width:auto; display:block; }
+    .email-header__title { color:#FFFFFF; font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; text-align:right; }
+
+    .type-tag { background:#0F3E93; padding:8px 32px; }
+    .type-tag span { color:#BFD4FA; font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; }
+
+    .alert-bar { background-color:#FDECD8; padding:16px 32px; display:flex; align-items:flex-start; gap:10px; }
+    .alert-icon { color:#E07B1B; font-size:18px; line-height:1.4; }
+    .alert-title { color:#C4620A; font-size:14px; font-weight:700; margin:0 0 2px; }
+    .alert-sub { color:#8A5A24; font-size:13px; margin:0; line-height:1.4; }
+
+    .email-body { padding:32px 32px 8px; }
+    .greeting { font-size:16px; font-weight:700; color:#1656C6; margin:0 0 12px; }
+    .body-text { font-size:14px; color:#3C3C3C; line-height:1.65; margin:0 0 4px; }
+    .body-text strong { color:#1E1E1E; }
+
+    .meta-row { display:flex; justify-content:space-between; align-items:flex-end; margin:24px 0 0; padding-bottom:16px; border-bottom:2px solid #1656C6; }
+    .meta-id { color:#1656C6; font-size:20px; font-weight:700; margin:0 0 2px; }
+    .meta-label { color:#8A8A8A; font-size:12px; margin:0; }
+    .meta-right { text-align:right; }
+    .meta-date { color:#3C3C3C; font-size:13px; margin:0 0 2px; }
+    .meta-order { color:#8A8A8A; font-size:12px; margin:0; }
+
+    .section-label { color:#1656C6; font-size:12px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; margin:24px 0 10px; }
+
+    .info-grid { display:flex; gap:16px; margin-bottom:8px; }
+    .info-box { flex:1; background:#F5F7FB; padding:14px 16px; }
+    .info-box-label { color:#8A8A8A; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; margin:0 0 4px; }
+    .info-box-value { color:#1E1E1E; font-size:14px; font-weight:700; margin:0; }
+    .info-box-sub { color:#5A5A5A; font-size:12px; margin:2px 0 0; }
+
+    table.items { width:100%; border-collapse:collapse; margin-bottom:16px; }
+    table.items thead th { background:#1656C6; color:#FFFFFF; font-size:11px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; text-align:left; padding:10px 12px; }
+    table.items thead th.num { text-align:right; }
+    table.items tbody td { font-size:13px; color:#2E2E2E; padding:12px; border-bottom:1px solid #EDEDED; }
+    table.items tbody td.num { text-align:right; }
+    table.items tbody td.total { font-weight:700; }
+
+    .warn-box { background:#FFF6DC; border-left:4px solid #E3B33B; padding:12px 16px; font-size:13px; color:#7A5E14; line-height:1.55; margin-bottom:20px; }
+
+    .important-box { border:1px solid #E6E6E6; padding:16px 18px; margin-bottom:28px; }
+    .important-title { color:#1656C6; font-size:12px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; margin:0 0 10px; }
+    .important-list { margin:0; padding-left:16px; }
+    .important-list li { font-size:13px; color:#3C3C3C; line-height:1.7; }
+
+    .email-footer { background-color:#22242A; padding:20px 32px; display:flex; justify-content:space-between; align-items:flex-start; }
+    .footer-left { color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.3px; }
+    .footer-addr { color:#B7BAC2; font-size:11px; margin:4px 0 0; line-height:1.6; }
+    .footer-right { color:#B7BAC2; font-size:11px; text-align:right; line-height:1.6; }
+  </style>
+</head>
+<body>
+
+  <div class="email-wrapper">
+    <div class="email-card">
+
+      <!-- HEADER -->
+      <div class="email-header">
+        <img src="images/okuma-logo.png" alt="Okuma" class="email-header__logo" style="filter:brightness(0) invert(1);" />
+        <div class="email-header__title">Return Request</div>
+      </div>
+      <div class="type-tag"><span>Customer Return Request</span></div>
+
+      <!-- ALERT BAR -->
+      <div class="alert-bar">
+        <div class="alert-icon">&#9888;</div>
+        <div>
+          <p class="alert-title">Action Required — New Return Request</p>
+          <p class="alert-sub">A customer has submitted a return request. Please review and respond within 2-3 business days.</p>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="email-body">
+
+        <p class="greeting">Hi Midwest Machine Tool Co.,</p>
+        <p class="body-text">
+          Your customer <strong>James Whitfield</strong> has submitted a request to return the item(s) listed
+          below from an order placed through your storefront. Please review the request in the Dealer Portal
+          and issue a return authorization with shipping instructions, or deny with a reason.
+        </p>
+
+        <!-- META ROW -->
+        <div class="meta-row">
+          <div>
+            <p class="meta-id">#RET-2026-00847</p>
+            <p class="meta-label">Return Request ID</p>
+          </div>
+          <div class="meta-right">
+            <p class="meta-date">July 14, 2026</p>
+            <p class="meta-order">Original Order #ORD-2026-00399</p>
+          </div>
+        </div>
+
+        <!-- CUSTOMER INFO -->
+        <p class="section-label">Customer Information</p>
+        <div class="info-grid">
+          <div class="info-box">
+            <p class="info-box-label">Customer</p>
+            <p class="info-box-value">James Whitfield</p>
+            <p class="info-box-sub">james.whitfield@example.com</p>
+          </div>
+          <div class="info-box">
+            <p class="info-box-label">Company Account</p>
+            <p class="info-box-value">Whitfield Precision Mfg.</p>
+            <p class="info-box-sub">Acct #WPM-10234</p>
+          </div>
+        </div>
+
+        <!-- RETURN DETAILS -->
+        <p class="section-label">Return Details</p>
+        <div class="info-grid">
+          <div class="info-box">
+            <p class="info-box-label">Reason for Return</p>
+            <p class="info-box-value">Incorrect Part Received</p>
+          </div>
+          <div class="info-box">
+            <p class="info-box-label">Requested Resolution</p>
+            <p class="info-box-value">Refund</p>
+          </div>
+        </div>
+
+        <!-- ITEMS -->
+        <p class="section-label">Items for Return</p>
+        <table class="items">
+          <thead>
+            <tr>
+              <th>Part Name</th>
+              <th>Part Number</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit Price</th>
+              <th class="num">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Coolant Pump Assembly</td>
+              <td>E4809-045-017-A</td>
+              <td class="num">1</td>
+              <td class="num">$185.00</td>
+              <td class="num total">$185.00</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- WARNING -->
+        <div class="warn-box">
+          &#9888; The customer has been instructed not to ship any items until they receive a return
+          authorization and shipping instructions from you.
+        </div>
+
+        <!-- IMPORTANT INFO -->
+        <div class="important-box">
+          <p class="important-title">Important Information</p>
+          <ul class="important-list">
+            <li>Requests left unactioned for 3 business days are automatically escalated to Okuma Dealer Support.</li>
+            <li>Confirm the item is in original, unused condition with all packaging before authorizing.</li>
+            <li>A restocking fee of up to 15% may apply per Okuma's return policy.</li>
+            <li>Denying this request requires a reason, which will be shared with the customer.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="email-footer">
+        <div>
+          <div class="footer-left">OKUMA AMERICA CORPORATION</div>
+          <div class="footer-addr">11900 Westhall Drive, Charlotte, NC 28278 | P 704.588.7000</div>
+        </div>
+        <div class="footer-right">
+          okuma.com<br />
+          Ref: RET-2026-00847
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
