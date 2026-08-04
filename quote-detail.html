@@ -117,7 +117,7 @@
     .items-tbl tbody tr:last-child td { border-bottom: none; }
     .items-tbl tbody tr:hover { background: #FAFAFA; }
     .it-name    { font-size: 13px; font-weight: 700; color: #1A1A1A; }
-    .it-pn      { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+    .it-pn      { font-size: 12px; color: #1A1A1A; margin-top: 2px; }
     .ordered-for-label { font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
     .ordered-for-strip { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #EAF2FF; border-left: 3px solid #005EB8; border-radius: 2px; }
     .ordered-for-strip__mach { font-size: 14px; font-weight: 700; color: #005EB8; }
@@ -200,13 +200,25 @@
       padding: 12px 20px; background: #F5F5F5; border-bottom: 1px solid #DEDEDE;
       font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.5px;
     }
+    .resp-col-hdr {
+      display: grid;
+      grid-template-columns: 140px 1fr 1fr 160px;
+      gap: 0 20px;
+      padding: 10px 20px;
+      border-bottom: 1px solid #DEDEDE;
+      background: #FAFAFA;
+    }
+    .resp-col-hdr span {
+      font-size: 11px; font-weight: 700; color: #9E9E9E;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
     .resp-item-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 140px 1fr 1fr 160px;
       gap: 0 20px;
       padding: 18px 20px;
       border-bottom: 1px solid #F0F0F0;
-      align-items: start;
+      align-items: center;
     }
     .resp-item-row:last-child { border-bottom: none; }
     .resp-part-desc { font-size: 11px; color: #9E9E9E; margin-top: 3px; line-height: 1.4; }
@@ -214,7 +226,7 @@
     .resp-nochange-msg { font-size: 12px; color: #4B4B4B; margin-top: 4px; }
     .resp-col-action { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; padding-top: 2px; }
     .resp-part-name { font-size: 13px; font-weight: 700; color: #1A1A1A; }
-    .resp-part-pn   { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+    .resp-part-pn   { font-size: 12px; color: #1A1A1A; margin-top: 2px; }
     .resp-part-qty  { font-size: 12px; color: #717171; margin-top: 5px; }
 
     .resp-action-card { border-radius: 4px; padding: 13px 14px; }
@@ -379,10 +391,12 @@
           </svg>
         </a>
         <div class="page-head__info">
-          <h1 class="page-head__title" id="pgTitle">Quote</h1>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <h1 class="page-head__title" id="pgTitle">Quote</h1>
+            <span id="pgBadge"></span>
+          </div>
           <span class="page-head__meta" id="pgMeta"></span>
         </div>
-        <span id="pgBadge"></span>
         <div id="pgCancelBtn" style="flex-shrink:0;"></div>
       </div>
 
@@ -1049,10 +1063,9 @@
         var listPrice = itm.listPrice || dr.listPrice || 0;
         var qty       = itm.qty || dr.qty || 1;
 
-        /* ── Col 1: Part info ── */
-        var col1 =
-          '<div class="resp-part-name">' + escHtml(itm.name) + '</div>' +
-          '<div class="resp-part-pn">P/N: ' + escHtml(itm.pn) + '</div>';
+        /* ── Col 1a: Part # / Col 1b: Part Name ── */
+        var colPN   = escHtml(itm.pn);
+        var colName = escHtml(itm.name);
 
         /* ── Col 2: Response scenario card ── */
         var col2 = '';
@@ -1099,14 +1112,21 @@
         }
 
         return '<div class="resp-item-row">' +
-          '<div>' + col1 + '</div>' +
+          '<div class="resp-part-pn" style="margin-top:0">' + colPN + '</div>' +
+          '<div class="resp-part-name">' + colName + '</div>' +
           '<div>' + col2 + '</div>' +
           '<div class="resp-col-action">' + col3 + '</div>' +
           '</div>';
       }).join('');
 
       return '<div class="resp-items-card">' +
-        '<div class="resp-items-head">Dealer\'s Response — ' + q.items.length + ' Line Item' + (q.items.length !== 1 ? 's' : '') + '</div>' +
+        '<div class="resp-items-head">Dealer\'s Response</div>' +
+        '<div class="resp-col-hdr">' +
+          '<span>Part #</span>' +
+          '<span>Part Name</span>' +
+          '<span>Dealer Response</span>' +
+          '<span></span>' +
+        '</div>' +
         rows +
         '</div>';
     }

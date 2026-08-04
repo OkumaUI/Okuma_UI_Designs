@@ -7,7 +7,10 @@
       "Bash(echo \"exit: $?\")",
       "Bash(awk '/CUST_DATA = \\\\{/,0' dealer-dashboard.html)",
       "Bash(grep -nE \"^\\\\s*'[A-Za-z].*': \\\\{$\" dealer-dashboard.html)",
-      "Bash(awk '/CUST_DATA = \\\\{/,/^      \\\\};/' dealer-dashboard.html)"
+      "Bash(awk '/CUST_DATA = \\\\{/,/^      \\\\};/' dealer-dashboard.html)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add dealer-cancellation-preview.png dealer-order-confirmation-on-behalf-preview.png dealer-order-confirmation-stock-preview.png email-customer-quote-response.html email-dealer-cancellation-request.html email-dealer-order-confirmation-on-behalf.html email-dealer-order-confirmation-stock.html email-dealer-quote-request.html email-dealer-return-request.html on-behalf-order-template.html return-request-template.html 'Screenshot Refs/')",
+      "Bash(git commit *)",
+      "Bash(git -C \"/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs\" push origin main)"
     ]
   }
 }

@@ -6,6 +6,10 @@
   <title>Quote Basket - Okuma Parts Portal</title>
   <script>
     (function () {
+      try {
+        var role = (JSON.parse(sessionStorage.getItem('okuma_session') || '{}')).role;
+        if (role !== 'dealer') return;
+      } catch(e) { return; }
       var c = new URLSearchParams(window.location.search).get('customer');
       if (!c) { try { c = localStorage.getItem('okmSelectedCustomer') || ''; } catch(e) {} }
       if (c) document.title = c + ' Quote Basket - Okuma Parts Portal';
@@ -347,6 +351,10 @@
           <h1 class="page-title" id="basketTitle">Quote Basket</h1>
           <script>
             (function () {
+              try {
+                var role = (JSON.parse(sessionStorage.getItem('okuma_session') || '{}')).role;
+                if (role !== 'dealer') return;
+              } catch(e) { return; }
               var c = new URLSearchParams(window.location.search).get('customer');
               if (!c) { try { c = localStorage.getItem('okmSelectedCustomer') || ''; } catch(e) {} }
               var el = document.getElementById('basketTitle');

@@ -634,26 +634,30 @@
         { name: 'Next Day Air',      days: '1 business day'         },
         { name: '2-Day Air',         days: '2 business days'        },
         { name: '3-Day Select',      days: '3 business days'        },
-        { name: 'Ground',            days: '5–7 business days' }
+        { name: 'Ground',            days: '5–7 business days'      },
+        { name: 'Freight',           days: ''  }
       ],
       fedex: [
         { name: 'FedEx Overnight',     days: '1 business day'         },
         { name: 'FedEx 2Day',          days: '2 business days'        },
         { name: 'FedEx Express Saver', days: '3 business days'        },
-        { name: 'FedEx Ground',        days: '5–7 business days' }
+        { name: 'FedEx Ground',        days: '5–7 business days'      },
+        { name: 'Freight',             days: ''  }
       ],
       ups: [
         { name: 'UPS Next Day Air',  days: '1 business day'         },
         { name: 'UPS 2nd Day Air',   days: '2 business days'        },
         { name: 'UPS 3 Day Select',  days: '3 business days'        },
-        { name: 'UPS Ground',        days: '5–7 business days' }
+        { name: 'UPS Ground',        days: '5–7 business days'      },
+        { name: 'Freight',           days: ''  }
       ],
       machinedown: [
         { name: 'Next Day Air',       days: '1 business day',                   plane: false },
         { name: '2-Day Air',          days: '2 business days',                  plane: false },
         { name: '3-Day Select',       days: '3 business days',                  plane: false },
-        { name: 'Ground',             days: '5–7 business days',           plane: false },
-        { name: 'Expedited Delivery', days: 'Same day / next available flight', plane: true  }
+        { name: 'Ground',             days: '5–7 business days',                plane: false },
+        { name: 'Expedited Delivery', days: 'Same day / next available flight', plane: true  },
+        { name: 'Freight',            days: '',            plane: false }
       ],
       other: null
     };

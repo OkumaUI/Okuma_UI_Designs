@@ -331,6 +331,94 @@
     }
 
     @media (min-width: 1025px) { .sidebar { display: none; } }
+
+    /* PO Terms Modal */
+    .po-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 9000;
+      align-items: center;
+      justify-content: center;
+    }
+    .po-modal-overlay.open { display: flex; }
+    .po-modal {
+      background: #fff;
+      border-radius: 4px;
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .po-modal__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #E5E5E5;
+      flex-shrink: 0;
+    }
+    .po-modal__title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2C2A29;
+      margin: 0;
+    }
+    .po-modal__close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #2C2A29;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .po-modal__body {
+      overflow-y: auto;
+      padding: 20px 24px;
+      flex: 1;
+    }
+    .po-modal__body h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2C2A29;
+      margin: 0 0 8px;
+    }
+    .po-modal__body h3:not(:first-child) { margin-top: 20px; }
+    .po-modal__body p {
+      font-size: 14px;
+      color: #2C2A29;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .po-modal__body ol {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: #2C2A29;
+      line-height: 1.8;
+    }
+    .po-modal__foot {
+      padding: 16px 24px;
+      border-top: 1px solid #E5E5E5;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .po-modal__close-btn {
+      background: #005EB8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .po-modal__close-btn:hover { background: #004a93; }
   </style>
 </head>
 <body>
@@ -476,60 +564,10 @@
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
                 </label>
-                <label class="billing-label" for="tc-agree">I have read <a href="#" onclick="return false;" style="color: #005EB8; text-decoration: underline;">Terms and Conditions</a></label>
+                <label class="billing-label" for="tc-agree">I have read <a href="#" onclick="openPOTermsModal(); return false;" style="color: #005EB8; text-decoration: underline;">PO Terms and Conditions</a></label>
               </div>
             </div>
 
-            <!-- ===== CREDIT / DEBIT CARD ===== -->
-            <div class="pay-card collapsed-grey" id="card-card">
-              <label class="pay-head" for="card-radio">
-                <span class="pay-head-left">
-                  <input type="radio" class="radio-native" name="payment" id="card-radio" value="card">
-                  <span class="radio-circle unselected" aria-hidden="true"></span>
-                  <span class="pay-head-title">Credit or Debit Card</span>
-                </span>
-                <span class="pay-logos">
-                  <img class="logo-amex" src="images/pay-amex.png" alt="American Express">
-                  <span class="logo-mc" role="img" aria-label="Mastercard"></span>
-                  <span class="logo-visa" role="img" aria-label="Visa">VISA</span>
-                  <span class="logo-paypal" role="img" aria-label="PayPal">PayPal</span>
-                </span>
-              </label>
-
-              <!-- Card form (only when selected) -->
-              <div class="form-block" id="card-form" style="display:none;">
-                <div class="field-group">
-                  <label class="field-label" for="cc-number">Card Number</label>
-                  <input type="text" class="field-input" id="cc-number" name="cc-number" value="**** **** **** 4521" autocomplete="cc-number">
-                </div>
-
-                <div class="field-row">
-                  <div class="field-group">
-                    <label class="field-label" for="cc-exp">Expiration (MM/YY)</label>
-                    <input type="text" class="field-input" id="cc-exp" name="cc-exp" placeholder="MM/YY" autocomplete="cc-exp">
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label" for="cc-cvv">CVV</label>
-                    <input type="text" class="field-input" id="cc-cvv" name="cc-cvv" placeholder="123" autocomplete="cc-csc">
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label class="field-label" for="cc-name">Cardholder Name</label>
-                  <input type="text" class="field-input" id="cc-name" name="cc-name" value="JAMES R. WAREHOUSE" autocomplete="cc-name">
-                </div>
-
-                <div class="billing-row">
-                  <input type="checkbox" class="billing-checkbox-native" id="billing-same" name="billing-same" checked>
-                  <label class="checkbox-custom" for="billing-same">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                  </label>
-                  <label class="billing-label" for="billing-same">Billing address is the same as shipping address</label>
-                </div>
-              </div>
-            </div>
           </fieldset>
 
           <!-- Security notice -->
@@ -615,70 +653,75 @@
   </div><!-- /page-content -->
 
   <script>
-    var selectedPayment = 'po';
-
     function savePaymentAndContinue() {
-      var label = selectedPayment === 'card' ? 'Credit Card' : 'Purchase Order';
-      try { localStorage.setItem('okmPaymentMethod', label); } catch(e) {}
+      try { localStorage.setItem('okmPaymentMethod', 'Purchase Order'); } catch(e) {}
       window.location = 'dealer-order-review.html';
-    }
-
-    function circleFor(inputId) {
-      var input = document.getElementById(inputId);
-      return input ? input.nextElementSibling : null;
-    }
-
-    function switchTab(tab) {
-      var cardCard = document.getElementById('card-card');
-      var poCard   = document.getElementById('card-po');
-      var cardCircle = circleFor('card-radio');
-      var poCircle   = circleFor('po-radio');
-      var cardForm = document.getElementById('card-form');
-      var poForm   = document.getElementById('po-form');
-
-      if (tab === 'card') {
-        cardCard.className = 'pay-card selected';
-        cardForm.style.display = 'flex';
-        cardCircle.className = 'radio-circle selected';
-        poCard.className = 'pay-card collapsed-grey';
-        poCircle.className = 'radio-circle unselected';
-        poForm.style.display = 'none';
-      } else {
-        cardCard.className = 'pay-card collapsed';
-        cardForm.style.display = 'none';
-        cardCircle.className = 'radio-circle unselected';
-        poCard.className = 'pay-card selected';
-        poCircle.className = 'radio-circle selected';
-        poForm.style.display = 'block';
-      }
-      selectedPayment = tab;
-      updateContinueBtn();
     }
 
     function updateContinueBtn() {
       var btn = document.getElementById('continueBtn');
       if (!btn) return;
-      if (selectedPayment !== 'po') {
-        btn.disabled = false;
-        return;
-      }
       var poVal = (document.getElementById('po-number').value || '').trim();
       var tcChecked = document.getElementById('tc-agree').checked;
       btn.disabled = !(poVal && tcChecked);
     }
 
-    document.querySelectorAll('input[name="payment"]').forEach(function (r) {
-      r.addEventListener('change', function () { switchTab(this.value); });
-    });
-
     document.getElementById('po-number').addEventListener('input', updateContinueBtn);
     document.getElementById('tc-agree').addEventListener('change', updateContinueBtn);
   </script>
+
+  <!-- PO Terms & Conditions Modal -->
+  <div class="po-modal-overlay" id="poTermsOverlay" onclick="if(event.target===this)closePOTermsModal()">
+    <div class="po-modal" role="dialog" aria-modal="true" aria-labelledby="poTermsTitle">
+      <div class="po-modal__head">
+        <h2 class="po-modal__title" id="poTermsTitle">Purchase Order Terms &amp; Conditions</h2>
+        <button class="po-modal__close" onclick="closePOTermsModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="po-modal__body">
+        <h3>1. Payment Terms</h3>
+        <p>Payment via Purchase Order (PO) is subject to prior credit approval by Okuma America Corporation. Invoices are payable within net 30 days of shipment date unless otherwise agreed in writing. Okuma reserves the right to place orders on credit hold pending payment of overdue balances.</p>
+
+        <h3>2. Purchase Order Requirements</h3>
+        <p>A valid PO number must be provided at the time of order placement. The PO number must match the issuing company's official purchase order document. Orders placed without a valid PO may be delayed or cancelled pending verification.</p>
+
+        <h3>3. Order Acceptance</h3>
+        <p>Submission of an order does not constitute acceptance. All PO-based orders are subject to review and formal acceptance by Okuma America Corporation. You will receive a written order confirmation once the order has been accepted.</p>
+
+        <h3>4. Pricing &amp; Invoicing</h3>
+        <p>Prices are based on MSRP at the time of order placement. Okuma America reserves the right to correct pricing errors prior to shipment. Shipping &amp; handling charges will be added to the invoice at the time of dispatch.</p>
+
+        <h3>5. Credit &amp; Account Standing</h3>
+        <ol>
+          <li>PO payment is available only to accounts in good credit standing.</li>
+          <li>Overdue accounts may result in suspension of PO payment privileges.</li>
+          <li>Okuma reserves the right to require prepayment or alternative payment methods at its discretion.</li>
+        </ol>
+
+        <h3>6. Disputes</h3>
+        <p>Any disputes arising from Purchase Order transactions shall be resolved in accordance with the terms outlined in your account agreement with Okuma America Corporation.</p>
+      </div>
+      <div class="po-modal__foot">
+        <button class="po-modal__close-btn" onclick="closePOTermsModal()">Close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="okuma-auth-footer"></div>
   <script src="auth.js"></script>
   <script src="components.js"></script>
   <script>
+    function openPOTermsModal() {
+      document.getElementById('poTermsOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePOTermsModal() {
+      document.getElementById('poTermsOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closePOTermsModal();
+    });
+
     function toggleCartAcc() {
       var acc = document.getElementById('cartAcc');
       var trigger = acc.querySelector('.cart-acc__trigger');
@@ -691,9 +734,6 @@
       if (cust) {
         var label = document.getElementById('cartAccLabel');
         if (label) label.textContent = cust + "'s Cart";
-      } else {
-        var cardEl = document.getElementById('card-card');
-        if (cardEl) cardEl.style.display = 'none';
       }
     })();
   </script>

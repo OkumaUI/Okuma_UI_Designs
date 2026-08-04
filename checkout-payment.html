@@ -403,6 +403,94 @@
     }
   
     @media (min-width: 1025px) { .sidebar { display: none; } }
+
+    /* PO Terms Modal */
+    .po-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 9000;
+      align-items: center;
+      justify-content: center;
+    }
+    .po-modal-overlay.open { display: flex; }
+    .po-modal {
+      background: #fff;
+      border-radius: 4px;
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .po-modal__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #E5E5E5;
+      flex-shrink: 0;
+    }
+    .po-modal__title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2C2A29;
+      margin: 0;
+    }
+    .po-modal__close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #2C2A29;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .po-modal__body {
+      overflow-y: auto;
+      padding: 20px 24px;
+      flex: 1;
+    }
+    .po-modal__body h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2C2A29;
+      margin: 0 0 8px;
+    }
+    .po-modal__body h3:not(:first-child) { margin-top: 20px; }
+    .po-modal__body p {
+      font-size: 14px;
+      color: #2C2A29;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .po-modal__body ol {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: #2C2A29;
+      line-height: 1.8;
+    }
+    .po-modal__foot {
+      padding: 16px 24px;
+      border-top: 1px solid #E5E5E5;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .po-modal__close-btn {
+      background: #005EB8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .po-modal__close-btn:hover { background: #004a93; }
   </style>
 </head>
 <body>
@@ -549,7 +637,7 @@
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
                 </label>
-                <label class="billing-label" for="tc-agree">I have read <a href="#" onclick="return false;" style="color: #005EB8; text-decoration: underline;">Terms and Conditions</a></label>
+                <label class="billing-label" for="tc-agree">I have read <a href="#" onclick="openPOTermsModal(); return false;" style="color: #005EB8; text-decoration: underline;">PO Terms and Conditions</a></label>
               </div>
             </div>
 
@@ -889,6 +977,42 @@
 
   </script>
   <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• FOOTER â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <!-- PO Terms & Conditions Modal -->
+  <div class="po-modal-overlay" id="poTermsOverlay" onclick="if(event.target===this)closePOTermsModal()">
+    <div class="po-modal" role="dialog" aria-modal="true" aria-labelledby="poTermsTitle">
+      <div class="po-modal__head">
+        <h2 class="po-modal__title" id="poTermsTitle">Purchase Order Terms &amp; Conditions</h2>
+        <button class="po-modal__close" onclick="closePOTermsModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="po-modal__body">
+        <h3>1. Payment Terms</h3>
+        <p>Payment via Purchase Order (PO) is subject to prior credit approval by Okuma America Corporation. Invoices are payable within net 30 days of shipment date unless otherwise agreed in writing. Okuma reserves the right to place orders on credit hold pending payment of overdue balances.</p>
+
+        <h3>2. Purchase Order Requirements</h3>
+        <p>A valid PO number must be provided at the time of order placement. The PO number must match the issuing company's official purchase order document. Orders placed without a valid PO may be delayed or cancelled pending verification.</p>
+
+        <h3>3. Order Acceptance</h3>
+        <p>Submission of an order does not constitute acceptance. All PO-based orders are subject to review and formal acceptance by Okuma America Corporation. You will receive a written order confirmation once the order has been accepted.</p>
+
+        <h3>4. Pricing &amp; Invoicing</h3>
+        <p>Prices are based on MSRP at the time of order placement. Okuma America reserves the right to correct pricing errors prior to shipment. Shipping &amp; handling charges will be added to the invoice at the time of dispatch.</p>
+
+        <h3>5. Credit &amp; Account Standing</h3>
+        <ol>
+          <li>PO payment is available only to accounts in good credit standing.</li>
+          <li>Overdue accounts may result in suspension of PO payment privileges.</li>
+          <li>Okuma reserves the right to require prepayment or alternative payment methods at its discretion.</li>
+        </ol>
+
+        <h3>6. Disputes</h3>
+        <p>Any disputes arising from Purchase Order transactions shall be resolved in accordance with the terms outlined in your account agreement with Okuma America Corporation.</p>
+      </div>
+      <div class="po-modal__foot">
+        <button class="po-modal__close-btn" onclick="closePOTermsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div id="okuma-auth-footer"></div>
   <script src="auth.js"></script>
 
@@ -902,6 +1026,18 @@
     })();
   </script>
   <script>
+    function openPOTermsModal() {
+      document.getElementById('poTermsOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePOTermsModal() {
+      document.getElementById('poTermsOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closePOTermsModal();
+    });
+
     function toggleCartAcc() {
       var acc = document.getElementById('cartAcc');
       var trigger = acc.querySelector('.cart-acc__trigger');
