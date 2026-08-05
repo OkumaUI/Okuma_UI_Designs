@@ -16,7 +16,9 @@
       "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' checkout main)",
       "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' pull origin main)",
       "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' checkout -b ui-sync/__CMDSUB_OUTPUT__)",
-      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add -A)"
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add -A)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' commit -m 'sync UI design assets')",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' push origin ui-sync/20260805-155910)"
     ]
   }
 }

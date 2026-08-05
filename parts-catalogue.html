@@ -1203,6 +1203,13 @@
     .pb-mode-toggle button + button { border-left: 1px solid #DEDEDE; }
     .pb-mode-toggle button:hover:not(.active) { background: #EEF4FF; }
 
+    /* In column mode, diagram-viewer fills the pane (pane height is set by JS).
+       This lets the viewer grow/shrink with the drag without needing a fixed CSS height. */
+    .pb-split.dir-column .diagram-viewer {
+      height: 100%;
+      flex: 1;
+    }
+
     /* ── SPLIT PANE ── */
     .pb-split {
       display: flex;
@@ -1299,18 +1306,17 @@
       .pb-split.dir-row .pb-divider { width: 100%; height: 16px; margin: -8px 0; cursor: row-resize; }
       .pb-split.dir-row .pb-divider::after { left: 50%; top: 50%; width: 40px; height: 4px; transform: translate(-50%,-50%); }
       .pb-split.dir-row .pb-pane-table { padding-left: 0; padding-top: 12px; }
-      /* Diagram scales down; table wrapper needs fixed height to avoid collapsing
-         when dir-row is CSS-forced to column (the dir-column rule doesn't apply) */
-      .diagram-viewer { height: 400px; }
+      /* When dir-row is CSS-forced to column, diagram-viewer fills pane height (set by JS) */
+      .pb-split.dir-row .diagram-viewer { height: 100%; flex: 1; }
       .pb-split.dir-row #parts-table-wrapper { height: 297px; flex: none; }
     }
 
     @media (max-width: 640px) {
-      .diagram-viewer { height: 320px; }
+      .pb-split.dir-row .diagram-viewer { height: 100%; flex: 1; }
     }
 
     @media (max-width: 480px) {
-      .diagram-viewer { height: 260px; }
+      .pb-split.dir-row .diagram-viewer { height: 100%; flex: 1; }
     }
 
   </style>
@@ -2863,6 +2869,8 @@
       paneDiag.style.flex      = '';
       paneDiag.style.flexBasis = '';
       paneDiag.style.height    = '';
+      const _v = paneDiag.querySelector('.diagram-viewer');
+      if (_v) _v.style.height = '';
       paneTable.style.flex     = '';
       paneTable.style.height   = '';
       tableWrapper.style.flex  = '';
@@ -2881,6 +2889,8 @@
       paneDiag.style.flex      = 'none';
       paneDiag.style.flexBasis = h + 'px';
       paneDiag.style.height    = h + 'px';
+      const viewer = paneDiag.querySelector('.diagram-viewer');
+      if (viewer) viewer.style.height = h + 'px';
     }
 
     // ── Layout toggle ──────────────────────────────────────────────────────
@@ -2932,6 +2942,7 @@
           const diagH = Math.max(80, drag.startDiagH + (e.clientY - drag.startY));
           paneDiag.style.flexBasis = diagH + 'px';
           paneDiag.style.height    = diagH + 'px';
+          paneDiag.querySelector('.diagram-viewer').style.height = diagH + 'px';
         } else {
           const r   = split.getBoundingClientRect();
           const pct = Math.min(80, Math.max(20, (e.clientX - r.left) / r.width * 100));
