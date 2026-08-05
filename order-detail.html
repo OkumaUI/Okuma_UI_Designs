@@ -907,7 +907,7 @@
 
       html += '<div class="detail-layout">';
       html += '<div class="detail-main">' + renderItems(o) + renderShipping(o) + '</div>';
-      html += '<div class="detail-aside">' + renderSummary(o) + renderInfo(o) + renderActions(o) + '</div>';
+      html += '<div class="detail-aside">' + renderSummary(o) + renderInfo(o) + '</div>';
       html += '</div>';
 
       document.getElementById('orderContent').innerHTML = html;
@@ -1041,7 +1041,6 @@
       var s = o.sum;
       var html = '<div class="det-card"><div class="det-card__head">Order Summary</div><div class="det-card__body">';
       html += '<div class="sum-row"><span class="sum-row__lbl">Subtotal (' + o.items.length + ' item' + (o.items.length !== 1 ? 's' : '') + ')</span><span class="sum-row__val">' + fmt(s.subtotal) + '</span></div>';
-      html += '<div class="sum-row"><span class="sum-row__lbl">Shipping</span><span class="' + (s.shipping > 0 ? 'sum-row__val' : 'sum-row__val sum-row__val--green') + '">' + (s.shipping > 0 ? fmt(s.shipping) : 'Free') + '</span></div>';
       if (s.tax > 0) {
         html += '<div class="sum-row"><span class="sum-row__lbl">Tax</span><span class="sum-row__val">' + fmt(s.tax) + '</span></div>';
       }
@@ -1066,16 +1065,6 @@
       return html;
     }
 
-    function renderActions(o) {
-      var html = '<div class="action-stack">';
-      html += '<a href="#" class="btn-det btn-det--outline" onclick="return false;">' + dlIcon() + 'Download Invoice</a>';
-      html += '<a href="#" class="support-link" onclick="return false;">' +
-        '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M6.5 6v2M6.5 4a1 1 0 1 1 0 2.01"/></svg>' +
-        'Contact Support' +
-        '</a>';
-      html += '</div>';
-      return html;
-    }
 
     /* ─── CANCELLATION STATE ────────────────────────────── */
     var cancellationState = {};

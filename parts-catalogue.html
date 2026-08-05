@@ -3,11 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parts Catalogue -“ Okuma Parts Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <title>Parts Catalogue -“ Okuma Parts Portal</title><link rel="stylesheet" href="styles.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -291,7 +287,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Roboto', sans-serif;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.5px;
@@ -528,22 +524,34 @@
 
     #popup-add-btn:hover { background: #0B308E; }
 
+    #popup-rfq-btn {
+      display: none;
+      width: 100%; margin-top: 4px; height: 28px;
+      background: #005EB8;
+      border: none; border-radius: 3px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 11px; font-weight: 700; color: #fff;
+      cursor: pointer; letter-spacing: 0.6px; transition: background 0.15s;
+    }
+    #popup-rfq-btn:hover { background: #0B308E; }
+
     #popup-alt-btn {
       display: none;
-      width: 100%; margin-top: 6px; height: 28px;
-      background: #fff;
-      border: 1.5px solid #005EB8;
+      width: 100%; margin-top: 6px; height: 20px;
+      background: none;
+      border: none;
       border-radius: 2px;
       cursor: pointer; padding: 0;
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       font-size: 11px; font-weight: 700;
       color: #005EB8;
       text-align: center;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       white-space: nowrap;
-      transition: background 0.15s, color 0.15s;
+      text-decoration: underline; text-underline-offset: 2px;
+      transition: color 0.15s;
     }
-    #popup-alt-btn:hover { background: #EEF4FF; }
+    #popup-alt-btn:hover { color: #0B308E; background: none; }
 
     #part-popup-close {
       position: absolute; top: 7px; right: 7px;
@@ -865,6 +873,16 @@
     }
 
     .action-btn-inline:hover { background: #0B308E; }
+
+    .non-sellable-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .alt-link {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 11px; font-weight: 600;
+      color: #005EB8; background: none; border: none;
+      cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+    .alt-link:hover { color: #0B308E; }
 
     .alt-tertiary-btn {
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -1621,6 +1639,7 @@
     <button id="popup-view-btn" type="button">View in table</button>
     <button id="popup-add-btn" type="button">Add to Cart</button>
     <button id="popup-alt-btn" type="button">Suggested Alternatives &#x2192;</button>
+    <button id="popup-rfq-btn" type="button">Request for Quote</button>
   </div>
 
   <div id="okuma-auth-footer"></div>
@@ -1792,7 +1811,10 @@
         const stockLabel = part.status === 'in-stock' ? 'In Stock' : part.status === 'back-order' ? 'Back Order' : 'Non-Sellable';
 
         const ctaBtn = (part.status === 'non-sellable')
-          ? `<button class="action-btn-inline" data-id="${part.id}" data-action="alt" type="button">Suggested Alternatives</button>`
+          ? `<div class="non-sellable-cta">
+               <button class="action-btn-inline" data-id="${part.id}" data-action="rfq" type="button">Request for Quote</button>
+               <button class="alt-link" data-id="${part.id}" data-action="alt" type="button">Suggested Alternatives &#x2192;</button>
+             </div>`
           : `<button class="action-btn-inline" data-id="${part.id}" data-action="add" type="button">${part.action}</button>`;
 
         tr.innerHTML = `
@@ -2321,12 +2343,15 @@
         stockBadgeEl.className = 'stock-badge ' + sc;
         stockBadgeEl.textContent = sl;
       }
+      const popupRfqBtn = document.getElementById('popup-rfq-btn');
       if (part.status === 'non-sellable') {
         popupAddBtn.style.display = 'none';
+        popupRfqBtn.style.display = 'block';
         popupAltBtn.style.display = 'block';
       } else {
         popupAddBtn.style.display = 'block';
         popupAddBtn.textContent = isOrderMode ? 'Add to Order' : 'Add to Cart';
+        popupRfqBtn.style.display = 'none';
         popupAltBtn.style.display = 'none';
       }
       activePinEl = pinEl;
@@ -2406,7 +2431,16 @@
         return;
       }
 
-      // "Suggested Alternative" button in table (out-of-stock rows)
+      // "Request for Quote" button in table (non-sellable rows)
+      if (e.target.getAttribute('data-action') === 'rfq') {
+        e.stopPropagation();
+        const id = parseInt(e.target.getAttribute('data-id'), 10);
+        const part = partsData.find(p => p.id === id);
+        if (part) { selectedPartId = id; showQuoteToast(part); }
+        return;
+      }
+
+      // "Suggested Alternative" link in table (non-sellable rows)
       if (e.target.getAttribute('data-action') === 'alt') {
         e.stopPropagation();
         const id = parseInt(e.target.getAttribute('data-id'), 10);
@@ -2577,7 +2611,14 @@
       if (part) showQuoteToast(part);
     });
 
-    // Popup "Suggested Alternatives" button
+    // Popup "Request for Quote" button (non-sellable)
+    document.getElementById('popup-rfq-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      const part = partsData.find(p => p.id === selectedPartId);
+      if (part) showQuoteToast(part);
+    });
+
+    // Popup "Suggested Alternatives" link (non-sellable)
     const popupAltBtn = document.getElementById('popup-alt-btn');
     popupAltBtn.addEventListener('click', e => {
       e.stopPropagation();

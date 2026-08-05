@@ -11,11 +11,7 @@
         if (s && s.role === 'dealer') { window.location.replace('dealer-order-review.html'); }
       } catch(e) {}
     })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  </script><link rel="stylesheet" href="styles.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -106,17 +102,16 @@
     .ship-name { font-size: 15px; font-weight: 700; color: #2C2A29; line-height: 1; }
     .ship-days { font-size: 14px; font-weight: 400; color: #6B7280; line-height: 1; }
 
-    /* ===== CARRIER RADIO LIST ===== */
-    .carrier-list { display: flex; flex-direction: column; }
-    .carrier-option {
-      display: flex; align-items: center; gap: 12px;
-      padding: 11px 0; cursor: pointer; position: relative;
-      border-bottom: 1px solid #F0F0F0;
+    /* ===== CARRIER DROPDOWN ===== */
+    .carrier-select-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .carrier-select-label { font-size: 12px; font-weight: 700; color: #6B7280; }
+    .carrier-select {
+      height: 40px; border: 1px solid #D1D5DB; border-radius: 4px;
+      padding: 0 32px 0 12px; font-family: inherit; font-size: 14px; color: #2C2A29;
+      background: #fff url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.5 3.5L5 6L7.5 3.5' stroke='%239E9E9E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+      appearance: none; outline: none; width: 100%; cursor: pointer;
     }
-    .carrier-option:last-of-type { border-bottom: none; }
-    .carrier-label { font-size: 14px; font-weight: 500; color: #2C2A29; }
-    .carrier-option input:checked ~ .radio-circle { border: 6px solid #005EB8; }
-    .carrier-option:has(input:focus-visible) { outline: 2px solid #005EB8; outline-offset: 2px; border-radius: 2px; }
+    .carrier-select:focus { border-color: #005EB8; }
 
     /* ===== SHIPPING ACCOUNT ===== */
     .acct-box {
@@ -471,33 +466,16 @@
             <div class="section-label">Carrier &amp; Billing</div>
             <div class="acct-box">
 
-              <!-- Carrier radio list -->
-              <div class="carrier-list">
-                <label class="carrier-option" for="carrier-prepaid">
-                  <input type="radio" class="radio-native" name="carrier" id="carrier-prepaid" value="prepaid" checked onchange="onCarrierChange()">
-                  <span class="radio-circle" aria-hidden="true"></span>
-                  <span class="carrier-label">Prepaid</span>
-                </label>
-                <label class="carrier-option" for="carrier-fedex">
-                  <input type="radio" class="radio-native" name="carrier" id="carrier-fedex" value="fedex" onchange="onCarrierChange()">
-                  <span class="radio-circle" aria-hidden="true"></span>
-                  <span class="carrier-label">FedEx</span>
-                </label>
-                <label class="carrier-option" for="carrier-ups">
-                  <input type="radio" class="radio-native" name="carrier" id="carrier-ups" value="ups" onchange="onCarrierChange()">
-                  <span class="radio-circle" aria-hidden="true"></span>
-                  <span class="carrier-label">UPS</span>
-                </label>
-                <label class="carrier-option" for="carrier-machinedown">
-                  <input type="radio" class="radio-native" name="carrier" id="carrier-machinedown" value="machinedown" onchange="onCarrierChange()">
-                  <span class="radio-circle" aria-hidden="true"></span>
-                  <span class="carrier-label">Machine Down</span>
-                </label>
-                <label class="carrier-option" for="carrier-other">
-                  <input type="radio" class="radio-native" name="carrier" id="carrier-other" value="other" onchange="onCarrierChange()">
-                  <span class="radio-circle" aria-hidden="true"></span>
-                  <span class="carrier-label">Other Carrier</span>
-                </label>
+              <!-- Carrier dropdown -->
+              <div class="carrier-select-wrap">
+                <label class="carrier-select-label" for="carrierSelect">Carrier</label>
+                <select class="carrier-select" id="carrierSelect" onchange="onCarrierChange()">
+                  <option value="prepaid">Prepaid</option>
+                  <option value="fedex">FedEx</option>
+                  <option value="ups">UPS</option>
+                  <option value="machinedown">Machine Down</option>
+                  <option value="other">Other Carrier</option>
+                </select>
               </div>
 
               <!-- Prepaid note -->
@@ -663,8 +641,8 @@
     };
 
     function getCarrier() {
-      var r = document.querySelector('input[name="carrier"]:checked');
-      return r ? r.value : 'prepaid';
+      var s = document.getElementById('carrierSelect');
+      return s ? s.value : 'prepaid';
     }
 
     function onCarrierChange() {

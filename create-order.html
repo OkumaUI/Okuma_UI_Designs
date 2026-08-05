@@ -3,11 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stock Order – Okuma Parts Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <title>Stock Order – Okuma Parts Portal</title><link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -190,7 +186,7 @@
       transition: border-color 0.15s;
     }
     .part-result-card:hover { border-color: #BFCFE8; }
-    .part-result-card__num  { font-size: 12px; font-weight: 700; color: #1A1A1A; font-family: 'Inter', monospace; flex: 0 0 110px; }
+    .part-result-card__num  { font-size: 12px; font-weight: 700; color: #1A1A1A; font-family: monospace; flex: 0 0 110px; }
     .part-result-card__desc { flex: 1; font-size: 13px; color: #4B4B4B; }
     .part-result-card__price { font-size: 13px; font-weight: 700; color: #1A1A1A; flex: 0 0 80px; text-align: right; }
     .btn-add-part { flex-shrink: 0; height: 32px; padding: 0 16px; background: #005EB8; color: #fff; border: none; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity 0.15s; }
@@ -210,7 +206,7 @@
     }
     .parts-table td { padding: 12px 16px; border-bottom: 1px solid #DEDEDE; font-size: 13px; color: #1A1A1A; vertical-align: middle; }
     .parts-table tbody tr:last-child td { border-bottom: none; }
-    .parts-table .c-part  { font-weight: 700; width: 130px; font-family: 'Inter', monospace; font-size: 12px; }
+    .parts-table .c-part  { font-weight: 700; width: 130px; font-family: monospace; font-size: 12px; }
     .parts-table .c-desc  { }
     .parts-table .c-qty   { width: 110px; }
     .parts-table .c-price { width: 100px; color: #717171; }
@@ -309,7 +305,7 @@
     }
     .manual-table td { padding: 10px 14px; border-bottom: 1px solid #DEDEDE; font-size: 13px; vertical-align: middle; color: #1A1A1A; }
     .manual-table tbody tr:last-child td { border-bottom: none; }
-    .manual-table .m-pn    { width: 140px; font-weight: 700; font-family: 'Inter', monospace; font-size: 12px; }
+    .manual-table .m-pn    { width: 140px; font-weight: 700; font-family: monospace; font-size: 12px; }
     .manual-table .m-desc  { }
     .manual-table .m-qty   { width: 60px; }
     .manual-table .m-price { width: 90px; text-align: right; }
@@ -408,7 +404,7 @@
       display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4B5563;
     }
     .upload-result__part-pn {
-      font-family: 'Courier New', monospace; font-size: 11px; font-weight: 700;
+      font-family: monospace; font-size: 11px; font-weight: 700;
       color: #74AA50; background: #EBF7F2; border: 1px solid #74AA50;
       border-radius: 20px; padding: 2px 10px;
       white-space: nowrap; flex-shrink: 0; line-height: 1;
@@ -444,7 +440,7 @@
       padding: 9px 14px; border-bottom: 1px solid #D7EED0; font-size: 13px; color: #1A1A1A; vertical-align: middle;
     }
     .added-tbl tbody tr:last-child td { border-bottom: none; }
-    .added-tbl .at-pn { width: 130px; font-family: 'Inter', 'Courier New', monospace; font-size: 12px; font-weight: 700; }
+    .added-tbl .at-pn { width: 130px; font-family: monospace; font-size: 12px; font-weight: 700; }
     .added-tbl .at-qty { width: 60px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     /* ── ATTENTION TABLE (inside upload-skipped) ── */
@@ -461,7 +457,7 @@
 
     /* Invalid part number */
     .pn-invalid {
-      font-family: 'Inter', 'Courier New', monospace;
+      font-family: monospace;
       font-size: 12px; font-weight: 700; color: #D94F4F;
     }
 
@@ -966,7 +962,7 @@
       dropdown.innerHTML = hits.map(function (p, i) {
         var safeDesc = p.desc.replace(/'/g, "\\'");
         return '<div class="msd-item" data-idx="' + i + '" onmousedown="selectManualPart(\'' + p.id + '\',\'' + safeDesc + '\')" style="padding:9px 14px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;' + (i < hits.length - 1 ? 'border-bottom:1px solid #F0F0F0;' : '') + '">' +
-          '<span><span style="font-family:\'Courier New\',monospace;font-size:12px;font-weight:700;letter-spacing:.3px;">' + p.id + '</span><span style="color:#717171;margin-left:10px;">' + p.desc + '</span></span>' +
+          '<span><span style="font-family:monospace;font-size:12px;font-weight:700;letter-spacing:.3px;">' + p.id + '</span><span style="color:#717171;margin-left:10px;">' + p.desc + '</span></span>' +
           '<span style="font-size:12px;font-weight:600;color:#1A1A1A;margin-left:16px;white-space:nowrap;">$' + p.price.toFixed(2) + '</span>' +
         '</div>';
       }).join('');
@@ -1055,7 +1051,7 @@
       drop.innerHTML = hits.map(function(p) {
         var sd = p.desc.replace(/'/g, "\\'");
         return '<div class="msd-item" onmousedown="event.preventDefault();attSelect(' + rowNum + ',\'' + p.id + '\',\'' + sd + '\')" style="padding:9px 14px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">' +
-          '<span><span style="font-family:\'Courier New\',monospace;font-size:12px;font-weight:700;letter-spacing:.3px;">' + p.id + '</span><span style="color:#717171;margin-left:10px;">' + p.desc + '</span></span>' +
+          '<span><span style="font-family:monospace;font-size:12px;font-weight:700;letter-spacing:.3px;">' + p.id + '</span><span style="color:#717171;margin-left:10px;">' + p.desc + '</span></span>' +
           '<span style="font-size:12px;font-weight:600;color:#1A1A1A;margin-left:16px;white-space:nowrap;">$' + p.price.toFixed(2) + '</span>' +
         '</div>';
       }).join('');
