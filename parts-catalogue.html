@@ -16,10 +16,6 @@
       color: #1A1A1A;
     }
 
-    /* Footer isn't meaningful in the full-screen split-pane app view.
-       components.js calls replace() which inserts <footer class="auth-footer">
-       and removes the #okuma-auth-footer placeholder — target the injected class. */
-    .auth-footer { display: none; }
 
 
     /* â”€â”€ MAIN CONTENT AREA â”€â”€ */
@@ -671,6 +667,14 @@
       transition: background 0.15s;
     }
     .alt-add-btn:hover { background: #0B308E; }
+    .alt-rfq-btn {
+      height: 32px; padding: 0 14px;
+      background: #fff; color: #005EB8; border: 1px solid #005EB8; border-radius: 4px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      cursor: pointer; white-space: nowrap; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      transition: background 0.15s, color 0.15s;
+    }
+    .alt-rfq-btn:hover { background: #EEF4FF; }
 
     /* Footer quote link */
     .alt-modal__footer {
@@ -874,7 +878,7 @@
 
     .action-btn-inline:hover { background: #0B308E; }
 
-    .non-sellable-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .non-sellable-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
     .alt-link {
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       font-size: 11px; font-weight: 600;
@@ -1022,18 +1026,18 @@
       flex: 1;
       min-height: 0;
     }
-    /* Fade-right hint — signals there are more columns to swipe to */
-    .parts-table-scroll::after {
+    /* Fade-right hint — overlays the wrapper (position:absolute avoids adding layout
+       height inside the scroll container, which was the source of the whitespace bug) */
+    #parts-table-wrapper::after {
       content: '';
-      position: sticky;
+      position: absolute;
       right: 0;
       top: 0;
-      display: block;
+      bottom: 0;
       width: 40px;
-      height: 100%;
       background: linear-gradient(to right, transparent, rgba(255,255,255,0.85));
       pointer-events: none;
-      float: right;
+      z-index: 1;
     }
     .parts-table { min-width: 1010px; }
 
@@ -1202,7 +1206,7 @@
     /* ── SPLIT PANE ── */
     .pb-split {
       display: flex;
-      padding: 12px 32px 24px;
+      padding: 12px 32px 48px;
       gap: 0;
     }
 
@@ -1231,8 +1235,8 @@
     .pb-split.dir-row    .pb-pane-table { flex: 1; }
 
     /* In stacked mode the page scrolls naturally; give the table wrapper a fixed
-       height (header 37px + 4 rows × 52px = 245px) so it always shows 4 rows. */
-    .pb-split.dir-column #parts-table-wrapper { height: 245px; flex: none; }
+       height (header 37px + 5 rows × 52px = 297px) so it always shows 5 rows. */
+    .pb-split.dir-column #parts-table-wrapper { height: 297px; flex: none; }
 
     /* ── DRAGGABLE DIVIDER ── */
     .pb-divider {
@@ -1295,6 +1299,18 @@
       .pb-split.dir-row .pb-divider { width: 100%; height: 16px; margin: -8px 0; cursor: row-resize; }
       .pb-split.dir-row .pb-divider::after { left: 50%; top: 50%; width: 40px; height: 4px; transform: translate(-50%,-50%); }
       .pb-split.dir-row .pb-pane-table { padding-left: 0; padding-top: 12px; }
+      /* Diagram scales down; table wrapper needs fixed height to avoid collapsing
+         when dir-row is CSS-forced to column (the dir-column rule doesn't apply) */
+      .diagram-viewer { height: 400px; }
+      .pb-split.dir-row #parts-table-wrapper { height: 297px; flex: none; }
+    }
+
+    @media (max-width: 640px) {
+      .diagram-viewer { height: 320px; }
+    }
+
+    @media (max-width: 480px) {
+      .diagram-viewer { height: 260px; }
     }
 
   </style>
@@ -1345,7 +1361,7 @@
             Download PDF
           </a>
         </div>
-        <p class="machine-details">Serial No: M5-2891-K | Stock Condition: Active</p>
+        <p class="machine-details">Serial No: M5-2891-K | Install Date: Mar 15, 2021</p>
       </div>
 
       <!-- FILTER BAR -->
@@ -1577,7 +1593,7 @@
             </div>
             <div class="alt-original__right">
               <span class="alt-original__price" id="alt-orig-price">-</span>
-              <span class="badge-oos">Non Sellable</span>
+              <span class="badge-oos" id="alt-orig-badge">Non Sellable</span>
             </div>
           </div>
         </div>
@@ -1810,12 +1826,13 @@
         const stockClass = part.status === 'in-stock' ? 'in-stock' : 'out-of-stock';
         const stockLabel = part.status === 'in-stock' ? 'In Stock' : part.status === 'back-order' ? 'Back Order' : 'Non-Sellable';
 
-        const ctaBtn = (part.status === 'non-sellable')
-          ? `<div class="non-sellable-cta">
-               <button class="action-btn-inline" data-id="${part.id}" data-action="rfq" type="button">Request for Quote</button>
-               <button class="alt-link" data-id="${part.id}" data-action="alt" type="button">Suggested Alternatives &#x2192;</button>
-             </div>`
+        const hasAlts = (ALTERNATIVES_MAP[part.partNum] || []).length > 0;
+        const primaryBtn = (part.status === 'non-sellable')
+          ? `<button class="action-btn-inline" data-id="${part.id}" data-action="rfq" type="button">Request for Quote</button>`
           : `<button class="action-btn-inline" data-id="${part.id}" data-action="add" type="button">${part.action}</button>`;
+        const ctaBtn = hasAlts
+          ? `<div class="non-sellable-cta">${primaryBtn}<button class="alt-link" data-id="${part.id}" data-action="alt" type="button">Suggested Alternatives &#x2192;</button></div>`
+          : primaryBtn;
 
         tr.innerHTML = `
           <td class="cell-rownum">${part.num}</td>
@@ -2058,6 +2075,7 @@
         });
       }
       positionPartPins();
+      initStackedLayout();
     });
 
     function hideGroupView() {
@@ -2180,13 +2198,13 @@
         var name     = localStorage.getItem('okmDefaultMachine') || 'LU300-M';
         var machines = window.OKUMA_MACHINES || [];
         var m        = machines.find(function (x) { return x.name === name; })
-                       || { name: name, model: 'M560-V', serial: 'M5-2891-K', condition: 'Active' };
+                       || { name: name, model: 'M560-V', serial: 'M5-2891-K', installDate: 'Mar 15, 2021' };
         var titleEl   = document.querySelector('.machine-title');
         var detailsEl = document.querySelector('.machine-details');
         var crumbEl   = document.querySelector('.machine-name-crumb');
         if (titleEl)   titleEl.textContent = m.name;
         if (detailsEl) detailsEl.textContent =
-          'Serial No: ' + m.serial + ' | Stock Condition: ' + m.condition;
+          'Serial No: ' + m.serial + ' | Install Date: ' + (m.installDate || '-');
         if (crumbEl)   crumbEl.textContent = m.name;
         document.title = m.name + ' -“ Parts Catalogue -“ Okuma Parts Portal';
       }
@@ -2205,7 +2223,7 @@
       var detailsEl = document.querySelector('.machine-details');
       var crumbEl   = document.querySelector('.machine-name-crumb');
       if (titleEl)   titleEl.textContent = cardMachine;
-      if (detailsEl) detailsEl.textContent = 'Serial No: ' + cardSerial + ' | Stock Condition: Active';
+      if (detailsEl) detailsEl.textContent = 'Serial No: ' + cardSerial + ' | Install Date: -';
       if (crumbEl)   crumbEl.textContent = cardMachine;
       document.title = cardMachine + ' -“ Parts Catalogue -“ Okuma Parts Portal';
     })();
@@ -2220,7 +2238,7 @@
         const crumbEl   = document.querySelector('.machine-name-crumb');
         if (titleEl)   titleEl.textContent = orderMachineName;
         if (detailsEl) detailsEl.textContent =
-          'Serial No: ' + (orderMachineSerial || '-') + ' | Stock Condition: Active';
+          'Serial No: ' + (orderMachineSerial || '-') + ' | Install Date: -';
         if (crumbEl)   crumbEl.textContent = orderMachineName;
         document.title = orderMachineName + ' -“ Parts Catalogue -“ Okuma Parts Portal';
       }
@@ -2344,16 +2362,16 @@
         stockBadgeEl.textContent = sl;
       }
       const popupRfqBtn = document.getElementById('popup-rfq-btn');
+      const hasAlts = (ALTERNATIVES_MAP[part.partNum] || []).length > 0;
       if (part.status === 'non-sellable') {
         popupAddBtn.style.display = 'none';
         popupRfqBtn.style.display = 'block';
-        popupAltBtn.style.display = 'block';
       } else {
         popupAddBtn.style.display = 'block';
         popupAddBtn.textContent = isOrderMode ? 'Add to Order' : 'Add to Cart';
         popupRfqBtn.style.display = 'none';
-        popupAltBtn.style.display = 'none';
       }
+      popupAltBtn.style.display = hasAlts ? 'block' : 'none';
       activePinEl = pinEl;
       popup.style.display = 'block';
       positionPopupNearPin(pinEl);
@@ -2531,6 +2549,10 @@
       altOrigPn.textContent    = part.partNum;
       altOrigName.textContent  = part.name;
       altOrigPrice.textContent = '$' + part.price.toFixed(2);
+      const origBadge = document.getElementById('alt-orig-badge');
+      if (origBadge) {
+        origBadge.textContent = part.status === 'in-stock' ? 'In Stock' : part.status === 'back-order' ? 'Back Order' : 'Non Sellable';
+      }
 
       // Build alternate rows
       const altIds   = ALTERNATIVES_MAP[part.partNum] || [];
@@ -2538,25 +2560,31 @@
 
       altPartsList.innerHTML = altParts.map(alt => {
         altQtys[alt.id] = 1;
-        const compatClass = alt.compat === 'Direct Replacement' ? 'badge-compat' : 'badge-compat badge-compat--secondary';
-        const compatLabel = alt.compat === 'Verified' ? 'In Stock' : alt.compat;
+        const compatClass    = alt.compat === 'Direct Replacement' ? 'badge-compat' : 'badge-compat badge-compat--secondary';
+        const stockClass     = alt.status === 'in-stock' ? 'in-stock' : 'out-of-stock';
+        const stockLabel     = alt.status === 'in-stock' ? 'In Stock' : alt.status === 'back-order' ? 'Back Order' : 'Non-Sellable';
+        const isNonSellable  = alt.status === 'non-sellable';
+        const ctaSection     = isNonSellable
+          ? `<button class="alt-rfq-btn" type="button" data-altid="${alt.id}">Request for Quote</button>`
+          : `<div class="alt-stepper">
+                <button class="alt-stepper__btn" type="button" data-altid="${alt.id}" data-dir="-1">&minus;</button>
+                <input class="alt-stepper__val" type="number" id="alt-qty-${alt.id}" value="1" min="1" data-altid="${alt.id}">
+                <button class="alt-stepper__btn" type="button" data-altid="${alt.id}" data-dir="1">+</button>
+              </div>
+              <button class="alt-add-btn" type="button" data-altid="${alt.id}">Add to Cart</button>`;
         return `
           <div class="alt-part-row">
             <div class="alt-part-row__info">
               <span class="alt-part-row__pn">${alt.partNum}</span>
               <span class="alt-part-row__name">${alt.name}</span>
               <div class="alt-part-row__meta">
-                <span class="${compatClass}">${compatLabel}</span>
+                <span class="${compatClass}">${alt.compat}</span>
+                <span class="stock-badge ${stockClass}">${stockLabel}</span>
               </div>
             </div>
             <div class="alt-part-row__right">
               <span class="alt-part-row__price">$${alt.price.toFixed(2)}</span>
-              <div class="alt-stepper">
-                <button class="alt-stepper__btn" type="button" data-altid="${alt.id}" data-dir="-1">&minus;</button>
-                <input class="alt-stepper__val" type="number" id="alt-qty-${alt.id}" value="1" min="1" data-altid="${alt.id}">
-                <button class="alt-stepper__btn" type="button" data-altid="${alt.id}" data-dir="1">+</button>
-              </div>
-              <button class="alt-add-btn" type="button" data-altid="${alt.id}">Add to Cart</button>
+              ${ctaSection}
             </div>
           </div>`;
       }).join('');
@@ -2589,6 +2617,17 @@
           if (!alt) return;
           closeAltModal();
           showCartToast(alt, qty);
+        });
+      });
+
+      // Request for Quote events (non-sellable alternatives)
+      altPartsList.querySelectorAll('.alt-rfq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id  = parseInt(btn.dataset.altid);
+          const alt = partsData.find(p => p.id === id);
+          if (!alt) return;
+          closeAltModal();
+          showQuoteToast(alt);
         });
       });
 
@@ -2833,13 +2872,15 @@
 
     function initStackedLayout() {
       const split    = document.getElementById('pb-split');
-      if (!split.classList.contains('dir-column')) return;
+      const isColumn = split.classList.contains('dir-column') || window.innerWidth <= 900;
+      if (!isColumn) return;
       const paneDiag = document.getElementById('pb-pane-diagram');
-      // Set diagram to a fixed pixel height so flex-basis doesn't fall back to the
-      // CSS 55% rule. The page scrolls naturally; table height is handled via CSS.
+      // Match the responsive .diagram-viewer heights in CSS
+      const w = window.innerWidth;
+      const h = w <= 480 ? 260 : w <= 640 ? 320 : w <= 900 ? 400 : 500;
       paneDiag.style.flex      = 'none';
-      paneDiag.style.flexBasis = '500px';
-      paneDiag.style.height    = '500px';
+      paneDiag.style.flexBasis = h + 'px';
+      paneDiag.style.height    = h + 'px';
     }
 
     // ── Layout toggle ──────────────────────────────────────────────────────

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Preview</title></head>
+<body>
+<script>
+  sessionStorage.setItem('okuma_session', JSON.stringify({
+    email: 'customer@okuma.com', password: 'customer123',
+    role: 'customer', firstName: 'Jonathan', lastName: 'Hayes',
+    company: 'Precision Parts Co.', distributor: 'ABC Industries'
+  }));
+  var target = new URLSearchParams(location.search).get('page') || 'parts-catalogue-US-H2R23PG20M.html';
+  window.location.replace(target);
+</script>
+</body>
+</html>

@@ -10,7 +10,13 @@
       "Bash(awk '/CUST_DATA = \\\\{/,/^      \\\\};/' dealer-dashboard.html)",
       "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add dealer-cancellation-preview.png dealer-order-confirmation-on-behalf-preview.png dealer-order-confirmation-stock-preview.png email-customer-quote-response.html email-dealer-cancellation-request.html email-dealer-order-confirmation-on-behalf.html email-dealer-order-confirmation-stock.html email-dealer-quote-request.html email-dealer-return-request.html on-behalf-order-template.html return-request-template.html 'Screenshot Refs/')",
       "Bash(git commit *)",
-      "Bash(git -C \"/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs\" push origin main)"
+      "Bash(git -C \"/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs\" push origin main)",
+      "Bash(open \"/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs/_preview.html\")",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' remote -v)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' checkout main)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' pull origin main)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' checkout -b ui-sync/__CMDSUB_OUTPUT__)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add -A)"
     ]
   }
 }
