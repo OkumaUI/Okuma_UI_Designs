@@ -147,7 +147,7 @@ header.app-header { position: sticky; top: 0; z-index: 100; }
 /* Sub-header bar */
 .sub-header {
   height: 60px;
-  background: url('images/sub-header-bg.png') center/cover no-repeat,
+  background: url('images/sub-header-bg.png') 0 0/100% 100% no-repeat,
               linear-gradient(90deg,#0B308E 0%,#005EB8 55%,#0a78d4 100%);
   display: flex; align-items: center; justify-content: space-between; padding: 0 80px;
 }

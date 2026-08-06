@@ -3,7 +3,8 @@
     "allow": [
       "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' remote -v)",
       "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' checkout -b ui-sync/__CMDSUB_OUTPUT__)",
-      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add -A)"
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' add -A)",
+      "Bash(git -C '/Users/dumkumar/Library/CloudStorage/OneDrive-SharedLibraries-Deloitte\\(O365D\\)/Okuma Commerce - General/Implementation/Claude Operations/Okuma_UI_Design_New/Okuma_UI_Designs' log --oneline -5)"
     ]
   }
 }
