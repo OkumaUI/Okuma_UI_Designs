@@ -599,6 +599,9 @@
         if (el) el.textContent = val || '-';
       }
 
+      var cust = '';
+      try { cust = localStorage.getItem('okmSelectedCustomer') || ''; } catch(e) {}
+
       // Info cards
       set('rc-shipto',      draft.shipTo);
       set('rc-shipto-addr', draft.shipToAddr);
@@ -611,8 +614,8 @@
       var snMatch = machineFull.match(/^(.*?)\s*\(S\/N\s+(.*?)\)$/);
       if (snMatch) { machineName = snMatch[1].trim(); if (!machineSerial) machineSerial = snMatch[2].trim(); }
 
-      // Machine context banner
-      if (machineName) {
+      // Machine context banner — only show when ordering for a customer (not Self)
+      if (machineName && cust) {
         var ctx = document.getElementById('rc-machine-context');
         if (ctx) {
           ctx.style.display = 'flex';
@@ -654,8 +657,7 @@
       set('rs-total',    '$' + (draft.total    || 0).toFixed(2));
 
       // Cart accordion
-      var cust = '';
-      try { cust = localStorage.getItem('okmSelectedCustomer') || draft.customer || ''; } catch(e) {}
+      // cust already read above
       var itemCount = parts.reduce(function (acc, p) { return acc + (p.qty || 0); }, 0);
       var label = document.getElementById('cartAccLabel');
       if (label) label.textContent = cust ? cust + "'s Cart" : 'Your Cart';
@@ -665,9 +667,9 @@
       if (totalEl) totalEl.textContent = '$' + (draft.total || 0).toFixed(2);
       var editLink2 = document.getElementById('editCartLink2');
       if (editLink2 && cust) editLink2.href = 'dealer-cart.html?customer=' + encodeURIComponent(cust);
-      // Machine strip
+      // Machine strip — only show when ordering for a customer (not Self)
       var stripEl = document.getElementById('cartAccMachineStrip');
-      if (stripEl && machineName) {
+      if (stripEl && machineName && cust) {
         stripEl.innerHTML =
           '<div class="machine-strip">' +
             '<svg class="machine-strip__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +

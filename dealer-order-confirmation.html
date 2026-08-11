@@ -262,6 +262,10 @@
       color: #005EB8;
     }
 
+    .card__summary-value--muted { font-size: 13px; font-weight: 400; color: #9E9E9E; font-style: italic; }
+    .card__summary-note { font-size: 11px; font-weight: 400; color: #9E9E9E; line-height: 1.4; }
+    .card__summary-total-excl { font-size: 11px; font-weight: 400; color: #9E9E9E; text-align: right; }
+
     /* --- ACTION BUTTONS --- */
     .card__actions {
       display: flex;
@@ -438,7 +442,7 @@
 
         <!-- 6. Parts ordered -->
         <div class="card__section">
-          <p class="card__section-title">Parts Ordered</p>
+          <p class="card__section-title">Items Ordered</p>
           <div class="items-table">
             <div class="items-table__head">
               <div class="it-col-part"><span class="it-hcol">Part</span></div>
@@ -459,30 +463,34 @@
           <p class="card__section-title">Order Summary</p>
 
           <div class="card__summary-row">
-            <span class="card__summary-label">Parts Subtotal</span>
+            <span class="card__summary-label" id="cs-items-label">Items</span>
             <span class="card__summary-value" id="cs-subtotal">$0.00</span>
           </div>
           <div class="card__summary-row">
             <span class="card__summary-label">Shipping &amp; Handling</span>
-            <span class="card__summary-value" id="cs-shipping">$0.00</span>
+            <span class="card__summary-value card__summary-value--muted">Added at shipment</span>
           </div>
+          <div class="card__summary-note">Shipping cost confirmed when your order is prepared for dispatch</div>
           <div class="card__summary-row">
-            <span class="card__summary-label">Tax</span>
+            <span class="card__summary-label">Tax (Estimated)</span>
             <span class="card__summary-value" id="cs-tax">$0.00</span>
           </div>
 
           <div class="card__summary-divider"></div>
 
-          <div class="card__summary-row">
+          <div class="card__summary-row" style="align-items: flex-start;">
             <span class="card__summary-total-label">Total</span>
-            <span class="card__summary-total-value" id="cs-total">$0.00</span>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px;">
+              <span class="card__summary-total-value" id="cs-total">$0.00</span>
+              <span class="card__summary-total-excl">excl. shipping</span>
+            </div>
           </div>
         </div>
 
         <!-- 8. Action buttons -->
         <div class="card__actions">
-          <button class="btn btn--primary" onclick="window.location='dealer-dashboard.html'">View Dashboard</button>
-          <button class="btn btn--outline"  onclick="window.location='create-order.html'">Create Another Order</button>
+          <button class="btn btn--primary" onclick="window.location='order-detail.html'">View Order Details</button>
+          <button class="btn btn--outline"  onclick="window.location='dealer-dashboard.html'">Continue Shopping</button>
         </div>
 
         <!-- 9. Download link -->
@@ -568,10 +576,11 @@
       }
 
       // Summary
+      var itemsLabel = document.getElementById('cs-items-label');
+      if (itemsLabel) itemsLabel.textContent = 'Items (' + parts.length + ')';
       set('cs-subtotal', '$' + (draft.subtotal || 0).toFixed(2));
-      set('cs-shipping',  '$' + (draft.shipping || 0).toFixed(2));
-      set('cs-tax',       '$' + (draft.tax || 0).toFixed(2));
-      set('cs-total',     '$' + (draft.total || 0).toFixed(2));
+      set('cs-tax',      '$' + (draft.tax || 0).toFixed(2));
+      set('cs-total',    '$' + (draft.total || 0).toFixed(2));
 
       // Save PDF data before clearing draft
       var now = new Date();

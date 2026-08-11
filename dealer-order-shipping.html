@@ -390,7 +390,7 @@
           <div class="cart-acc__inner">
 
             <!-- Machine context strip -->
-            <div class="machine-strip">
+            <div class="machine-strip" id="shippingMachineStrip">
               <svg class="machine-strip__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="3" width="20" height="14" rx="2"/>
                 <path d="M8 21h8M12 17v4"/>
@@ -795,6 +795,9 @@
       if (cust) {
         var label = document.getElementById('cartAccLabel');
         if (label) label.textContent = cust + "'s Cart";
+      } else {
+        var strip = document.getElementById('shippingMachineStrip');
+        if (strip) strip.style.display = 'none';
       }
     })();
   </script>
