@@ -1027,10 +1027,8 @@
         html += '<div class="info-row"><span class="info-lbl">Shipped On</span><span class="info-val">' + s.shippedDate + '</span></div>';
       }
 
-      if (s.estDelivery || s.deliveredDate) {
-        var isDelivered = o.status === 'delivered';
-        html += '<div class="info-row"><span class="info-lbl">' + (isDelivered ? 'Delivered On' : 'Est. Delivery') + '</span>' +
-          '<span class="info-val">' + (isDelivered && s.deliveredDate ? s.deliveredDate : (s.estDelivery || '—')) + '</span></div>';
+      if (o.status === 'delivered' && s.deliveredDate) {
+        html += '<div class="info-row"><span class="info-lbl">Delivered On</span><span class="info-val">' + s.deliveredDate + '</span></div>';
       }
 
       html += '</div></div>';

@@ -99,15 +99,19 @@
     .status-vdivider { width: 1px; background: #F0F0F0; flex-shrink: 0; margin: 12px 0; }
     .status-badge { display: flex; align-items: center; gap: 7px; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .status-dot--compat   { background: #005EB8; box-shadow: 0 0 0 2px #EBF5FF; }
-    .status-dot--incompat { background: #BDBDBD; box-shadow: 0 0 0 2px #f3f4f6; }
     .status-dot--in       { background: #208831; box-shadow: 0 0 0 2px #dcfce7; }
     .status-dot--out      { background: #9E9E9E; box-shadow: 0 0 0 2px #f3f4f6; }
     .status-text { font-size: 12px; font-weight: 700; line-height: 1.3; }
-    .status-text--compat   { color: #005EB8; }
-    .status-text--incompat { color: #9E9E9E; }
     .status-text--in       { color: #208831; }
     .status-text--out      { color: #9E9E9E; }
+
+    /* Searching For banner */
+    .searching-for-banner { margin-top: 20px; }
+    .searching-for-label { font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+    .searching-for-strip { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #EAF2FF; border-left: 3px solid #005EB8; border-radius: 2px; }
+    .searching-for-strip__mach { font-size: 14px; font-weight: 700; color: #005EB8; }
+    .searching-for-strip__sep  { color: #8C93AD; margin: 0 2px; }
+    .searching-for-strip__ser  { font-size: 13px; color: #4B4B4B; }
     .status-sub { font-size: 11px; font-weight: 400; color: #9E9E9E; line-height: 1.4; padding-left: 14px; }
 
     /* Zone 3 - Price + CTA */
@@ -241,6 +245,15 @@
     <main class="main-area">
 
       <h1 class="sr-title" id="srTitle">All Parts</h1>
+
+      <div class="searching-for-banner">
+        <p class="searching-for-label">Searching For</p>
+        <div class="searching-for-strip">
+          <span class="searching-for-strip__mach">LB2000 EX III</span>
+          <span class="searching-for-strip__sep">|</span>
+          <span class="searching-for-strip__ser">Serial No: LB-4431-M</span>
+        </div>
+      </div>
 
       <!-- Toolbar -->
       <div class="sr-toolbar">
@@ -548,17 +561,7 @@
 
       function cardHTML(p) {
         var compatible = isCompatible(p);
-        var catColor   = compatible ? (CAT_COLORS[p.category] || '#005EB8') : '#BDBDBD';
-
-        var compatSection = compatible
-          ? '<div class="status-section">' +
-              '<div class="status-badge"><span class="status-dot status-dot--compat"></span><span class="status-text status-text--compat">Compatible</span></div>' +
-              '<div class="status-sub">with ' + escapeHtml(selectedMachine) + '</div>' +
-            '</div>'
-          : '<div class="status-section">' +
-              '<div class="status-badge"><span class="status-dot status-dot--incompat"></span><span class="status-text status-text--incompat">Not Compatible</span></div>' +
-              '<div class="status-sub">with selected machine</div>' +
-            '</div>';
+        var catColor   = CAT_COLORS[p.category] || '#005EB8';
 
         var stockSection = p.inStock
           ? '<div class="status-section">' +
@@ -602,7 +605,7 @@
             '<div class="part-card__name">' + escapeHtml(p.name) + '</div>' +
           '</div>' +
 
-          '<div class="part-card__status">' + (_role !== 'dealer' || !!localStorage.getItem('okmSelectedCustomer') ? compatSection + '<div class="status-vdivider"></div>' : '') + stockSection + '</div>' +
+          '<div class="part-card__status">' + stockSection + '</div>' +
 
           '<div class="part-card__action">' +
             '<div class="part-card__price-wrap">' +
