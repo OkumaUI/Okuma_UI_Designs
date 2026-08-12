@@ -61,8 +61,8 @@
     .cart-row .col-price { width: 80px; flex-shrink: 0; }
     .cart-head .col-qty,
     .cart-row .col-qty { width: 110px; flex-shrink: 0; display: flex; justify-content: center; }
-    .cart-head .col-total,
-    .cart-row .col-total { width: 100px; flex-shrink: 0; text-align: right; }
+    .cart-head .col-total { width: 160px; flex-shrink: 0; text-align: right; }
+    .cart-row .col-total  { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
     .cart-head .col-action,
     .cart-row .col-action { width: 32px; flex-shrink: 0; display: flex; align-items: center; gap: 32px; margin-left: 12px; }
     .cart-head .head-thumb { display: none; }
@@ -114,6 +114,13 @@
     .price-original { font-size: 12px; font-weight: 400; color: #6E6E6E; text-decoration: line-through; line-height: 1; }
     .price-sale  { font-size: 16px; font-weight: 700; color: #AD0000; line-height: 1; }
     .price-plain { font-size: 16px; font-weight: 700; color: #000000; line-height: 1; }
+
+    /* Discount breakdown beneath each discounted row total */
+    .disc-breakdown { width: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+    .disc-break__divider { border-top: 1px dashed #D0D0D0; margin-bottom: 3px; }
+    .disc-break__row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .disc-break__lbl { font-size: 10px; font-weight: 400; color: #6E6E6E; white-space: nowrap; }
+    .disc-break__val { font-size: 10px; font-weight: 500; color: #2E7D32; white-space: nowrap; }
 
     .trash-btn, .wishlist-btn { background: none; border: none; cursor: pointer; padding: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #6E6E6E; transition: color 0.15s; flex-shrink: 0; }
     .trash-btn:hover { color: #AD0000; }
@@ -421,7 +428,7 @@
                 <div class="item-part">525-0100-11</div>
               </div>
             </div>
-            <div class="col-price">$247.50</div>
+            <div class="col-price">$187.00</div>
             <div class="col-qty">
               <div class="qty-stepper">
                 <button class="qty-btn" onclick="changeQty(0,-1)" aria-label="Decrease quantity">
@@ -435,8 +442,19 @@
             </div>
             <div class="col-total">
               <div class="total-stack">
-                <span class="price-original" id="orig-0">$495.00</span>
-                <span class="price-sale" id="row-total-0">$405.00</span>
+                <span class="price-original" id="orig-0">$440.00</span>
+                <span class="price-sale" id="row-total-0">$374.00</span>
+              </div>
+              <div class="disc-breakdown">
+                <div class="disc-break__divider"></div>
+                <div class="disc-break__row">
+                  <span class="disc-break__lbl">Item discount (10%)</span>
+                  <span class="disc-break__val" id="disc-item-0">−$44.00</span>
+                </div>
+                <div class="disc-break__row">
+                  <span class="disc-break__lbl" id="disc-corp-lbl-0">Corporate (5%)</span>
+                  <span class="disc-break__val" id="disc-corp-0">−$22.00</span>
+                </div>
               </div>
             </div>
             <div class="col-action">
@@ -458,7 +476,7 @@
                 <div class="item-part">E4809-045-017-A</div>
               </div>
             </div>
-            <div class="col-price">$185.00</div>
+            <div class="col-price">$72.25</div>
             <div class="col-qty">
               <div class="qty-stepper">
                 <button class="qty-btn" onclick="changeQty(1,-1)" aria-label="Decrease quantity">
@@ -472,7 +490,19 @@
             </div>
             <div class="col-total">
               <div class="total-stack">
-                <span class="price-plain" id="row-total-1">$185.00</span>
+                <span class="price-original" id="orig-1">$85.00</span>
+                <span class="price-sale" id="row-total-1">$72.25</span>
+              </div>
+              <div class="disc-breakdown">
+                <div class="disc-break__divider"></div>
+                <div class="disc-break__row">
+                  <span class="disc-break__lbl">Item discount (10%)</span>
+                  <span class="disc-break__val" id="disc-item-1">−$8.50</span>
+                </div>
+                <div class="disc-break__row">
+                  <span class="disc-break__lbl" id="disc-corp-lbl-1">Corporate (5%)</span>
+                  <span class="disc-break__val" id="disc-corp-1">−$4.25</span>
+                </div>
               </div>
             </div>
             <div class="col-action">
@@ -494,7 +524,7 @@
                 <div class="item-part">E4809-045-017-A</div>
               </div>
             </div>
-            <div class="col-price">$62.50</div>
+            <div class="col-price">$51.00</div>
             <div class="col-qty">
               <div class="qty-stepper">
                 <button class="qty-btn" onclick="changeQty(2,-1)" aria-label="Decrease quantity">
@@ -508,7 +538,19 @@
             </div>
             <div class="col-total">
               <div class="total-stack">
-                <span class="price-plain" id="row-total-2">$62.50</span>
+                <span class="price-original" id="orig-2">$60.00</span>
+                <span class="price-sale" id="row-total-2">$51.00</span>
+              </div>
+              <div class="disc-breakdown">
+                <div class="disc-break__divider"></div>
+                <div class="disc-break__row">
+                  <span class="disc-break__lbl">Item discount (10%)</span>
+                  <span class="disc-break__val" id="disc-item-2">−$6.00</span>
+                </div>
+                <div class="disc-break__row">
+                  <span class="disc-break__lbl" id="disc-corp-lbl-2">Corporate (5%)</span>
+                  <span class="disc-break__val" id="disc-corp-2">−$3.00</span>
+                </div>
               </div>
             </div>
             <div class="col-action">
@@ -644,14 +686,34 @@
 
   <script>
     var items = [
-      { unitPrice: 202.50, listPrice: 247.50, qty: 2, sale: true,  removed: false },
-      { unitPrice: 185.00, listPrice: 185.00, qty: 1, sale: false, removed: false },
-      { unitPrice: 62.50,  listPrice: 62.50,  qty: 1, sale: false, removed: false }
+      { unitPrice: 187.00, listPrice: 220.00, qty: 2, sale: true, removed: false },
+      { unitPrice: 72.25,  listPrice: 85.00,  qty: 1, sale: true, removed: false },
+      { unitPrice: 51.00,  listPrice: 60.00,  qty: 1, sale: true, removed: false }
     ];
     var couponApplied = false;
     var DISCOUNT = 0;
 
     function money(n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+    function isStockSelf() {
+      try { return !localStorage.getItem('okmSelectedCustomer'); } catch(e) { return true; }
+    }
+
+    function applyDiscLabels() {
+      var lbl = isStockSelf() ? 'Stock Uplift (15%)' : 'Corporate (5%)';
+      for (var i = 0; i < items.length; i++) {
+        var el = document.getElementById('disc-corp-lbl-' + i);
+        if (el) el.textContent = lbl;
+      }
+    }
+
+    function updateDiscBreak(idx, qty) {
+      var itemEl = document.getElementById('disc-item-' + idx);
+      var corpEl = document.getElementById('disc-corp-' + idx);
+      var rate2  = isStockSelf() ? 0.15 : 0.05;
+      if (itemEl) itemEl.textContent = '−' + money(items[idx].listPrice * qty * 0.10);
+      if (corpEl) corpEl.textContent = '−' + money(items[idx].listPrice * qty * rate2);
+    }
 
     function changeQty(idx, delta) {
       if (items[idx].removed) return;
@@ -659,10 +721,9 @@
       items[idx].qty = newQty;
       document.getElementById('qty-' + idx).value = newQty;
       document.getElementById('row-total-' + idx).textContent = money(items[idx].unitPrice * newQty);
-      if (items[idx].sale) {
-        var origEl = document.getElementById('orig-' + idx);
-        if (origEl) origEl.textContent = money(items[idx].listPrice * newQty);
-      }
+      var origEl = document.getElementById('orig-' + idx);
+      if (origEl) origEl.textContent = money(items[idx].listPrice * newQty);
+      updateDiscBreak(idx, newQty);
       recalcSummary();
     }
 
@@ -673,10 +734,9 @@
       el.value = val;
       items[idx].qty = val;
       document.getElementById('row-total-' + idx).textContent = money(items[idx].unitPrice * val);
-      if (items[idx].sale) {
-        var origEl = document.getElementById('orig-' + idx);
-        if (origEl) origEl.textContent = money(items[idx].listPrice * val);
-      }
+      var origEl = document.getElementById('orig-' + idx);
+      if (origEl) origEl.textContent = money(items[idx].listPrice * val);
+      updateDiscBreak(idx, val);
       recalcSummary();
     }
 
@@ -690,7 +750,7 @@
     function recalcSummary() {
       var subtotal = 0;
       for (var i = 0; i < items.length; i++) {
-        if (!items[i].removed) subtotal += items[i].listPrice * items[i].qty;
+        if (!items[i].removed) subtotal += items[i].unitPrice * items[i].qty;
       }
       var discount = couponApplied ? subtotal * 0.10 : 0;
       DISCOUNT = discount;
@@ -723,6 +783,14 @@
     });
 
     recalcSummary();
+    applyDiscLabels();
+
+    window.addEventListener('okuma:customerChanged', function() {
+      applyDiscLabels();
+      for (var i = 0; i < items.length; i++) {
+        if (!items[i].removed) updateDiscBreak(i, items[i].qty);
+      }
+    });
 
     /* ── Move to Wishlist flow ── */
     var wishlistOverlay = document.getElementById('wishlistMoveOverlay');

@@ -134,10 +134,10 @@
     }
     .hcol-name   { flex: 1; }
     .hcol-qty    { width: 48px; text-align: center; }
-    .hcol-uprice { width: 80px; text-align: right; }
-    .hcol-price  { width: 80px; text-align: right; }
+    .hcol-uprice { width: 110px; text-align: right; }
+    .hcol-price  { width: 160px; text-align: right; }
     .order-item {
-      display: flex; align-items: center; gap: 12px;
+      display: flex; align-items: flex-start; gap: 12px;
       background: #fff; padding: 14px 20px;
       border-bottom: 1px solid #E5E5E5;
     }
@@ -145,10 +145,20 @@
     .order-item__info   { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .order-item__name   { font-size: 13px; font-weight: 700; color: #000; line-height: 1.3; }
     .order-item__pn     { font-size: 11px; font-weight: 400; color: #6E6E6E; line-height: 1; }
-    .order-item__qty    { width: 48px; text-align: center; flex-shrink: 0; font-size: 13px; font-weight: 500; color: #2C2A29; }
-    .order-item__uprice { width: 80px; flex-shrink: 0; text-align: right; font-size: 13px; font-weight: 500; color: #2C2A29; }
-    .order-item__price  { width: 80px; flex-shrink: 0; text-align: right; font-size: 14px; font-weight: 700; color: #2C2A29; }
+    .order-item__qty    { width: 48px; text-align: center; flex-shrink: 0; font-size: 13px; font-weight: 500; color: #2C2A29; padding-top: 2px; }
+    .order-item__uprice { width: 110px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .order-item__price  { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
     .empty-items { padding: 28px 16px; text-align: center; font-size: 14px; color: #9E9E9E; }
+
+    /* Dealer discount pricing */
+    .price-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .price-orig  { font-size: 11px; font-weight: 400; color: #9E9E9E; text-decoration: line-through; line-height: 1; }
+    .price-disc  { font-size: 13px; font-weight: 700; color: #AD0000; line-height: 1; }
+    .disc-breakdown { width: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+    .disc-break__divider { border-top: 1px dashed #D0D0D0; margin-bottom: 3px; }
+    .disc-break__row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .disc-break__lbl { font-size: 10px; font-weight: 400; color: #6E6E6E; white-space: nowrap; }
+    .disc-break__val { font-size: 10px; font-weight: 500; color: #2E7D32; white-space: nowrap; }
 
     /* ─── INFO BANNER ────────────────────────────────────────────── */
     .info-banner {
@@ -584,13 +594,13 @@
           machine:       'LU300-M',
           machineSerial: 'M5-2891-K',
           parts: [
-            { id: '1002-4458-99', desc: 'Spindle Bearing - 7014C',  qty: 1, price: 315.00 },
-            { id: '5521-0082-12', desc: 'O-Ring Seal Kit (Premium)', qty: 2, price: 42.50  },
-            { id: '2004-9912-00', desc: 'Servo Drive Unit (AXIS)',   qty: 1, price: 342.50 }
+            { id: '1002-4458-99', desc: 'Spindle Bearing - 7014C',  qty: 1, price: 314.50, listPrice: 370.00 },
+            { id: '5521-0082-12', desc: 'O-Ring Seal Kit (Premium)', qty: 2, price: 42.50,  listPrice: 50.00  },
+            { id: '2004-9912-00', desc: 'Servo Drive Unit (AXIS)',   qty: 1, price: 340.00, listPrice: 400.00 }
           ],
-          subtotal: 742.50,
-          tax:      59.40,
-          total:    801.90
+          subtotal: 739.50,
+          tax:      59.16,
+          total:    798.66
         };
       }
 
@@ -601,6 +611,8 @@
 
       var cust = '';
       try { cust = localStorage.getItem('okmSelectedCustomer') || ''; } catch(e) {}
+      var corpLbl  = cust ? 'Corporate (5%)' : 'Stock Uplift (15%)';
+      var corpRate = cust ? 0.05 : 0.15;
 
       // Info cards
       set('rc-shipto',      draft.shipTo);
@@ -636,14 +648,34 @@
             '<div class="hcol hcol-price">Total</div>' +
           '</div>' +
           parts.map(function (p) {
+            var lp       = p.listPrice || Math.round(p.price / 0.85 * 100) / 100;
+            var lineList = Math.round(lp * p.qty * 100) / 100;
+            var lineDisc = Math.round(p.price * p.qty * 100) / 100;
+            var itemD    = Math.round(lp * p.qty * 0.10 * 100) / 100;
+            var corpD    = Math.round(lp * p.qty * corpRate * 100) / 100;
             return '<div class="order-item">' +
               '<div class="order-item__info">' +
                 '<div class="order-item__name">' + p.desc + '</div>' +
                 '<div class="order-item__pn">P/N: ' + p.id + '</div>' +
               '</div>' +
               '<div class="order-item__qty">' + p.qty + '</div>' +
-              '<div class="order-item__uprice">$' + p.price.toFixed(2) + '</div>' +
-              '<div class="order-item__price">$' + (p.price * p.qty).toFixed(2) + '</div>' +
+              '<div class="order-item__uprice">' +
+                '<div class="price-stack">' +
+                  '<span class="price-orig">$' + lp.toFixed(2) + '</span>' +
+                  '<span class="price-disc">$' + p.price.toFixed(2) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="order-item__price">' +
+                '<div class="price-stack">' +
+                  '<span class="price-orig">$' + lineList.toFixed(2) + '</span>' +
+                  '<span class="price-disc">$' + lineDisc.toFixed(2) + '</span>' +
+                '</div>' +
+                '<div class="disc-breakdown">' +
+                  '<div class="disc-break__divider"></div>' +
+                  '<div class="disc-break__row"><span class="disc-break__lbl">Item discount (10%)</span><span class="disc-break__val">−$' + itemD.toFixed(2) + '</span></div>' +
+                  '<div class="disc-break__row"><span class="disc-break__lbl">' + corpLbl + '</span><span class="disc-break__val">−$' + corpD.toFixed(2) + '</span></div>' +
+                '</div>' +
+              '</div>' +
             '</div>';
           }).join('');
 

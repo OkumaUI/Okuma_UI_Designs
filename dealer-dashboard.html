@@ -188,18 +188,24 @@
       align-items: center;
       gap: 6px;
       border-radius: 2px;
-      padding: 4px 8px;
+      padding: 5px 12px;
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
     }
     .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .status-badge--processing { background: #FFF9EF; border: 0.5px solid #FFB549; color: #FFB549; }
-    .status-badge--processing .dot { background: #FFB549; }
-    .status-badge--shipped { background: #F0FCFD; border: 0.5px solid #68D2DF; color: #68D2DF; }
-    .status-badge--shipped .dot { background: #68D2DF; }
-    .status-badge--delivered { background: #F4F9F1; border: 0.5px solid #74AA50; color: #74AA50; }
+    .status-badge--open-order { background: #FFF9EF; border: 0.5px solid #FFB549; color: #E69A00; }
+    .status-badge--open-order .dot { background: #FFB549; }
+    .status-badge--invoiced   { background: #E8F2FF; border: 0.5px solid #4D94E0; color: #005EB8; }
+    .status-badge--invoiced .dot { background: #4D94E0; }
+    .status-badge--delivered  { background: #F4F9F1; border: 0.5px solid #74AA50; color: #74AA50; }
     .status-badge--delivered .dot { background: #74AA50; }
+    .status-badge--canceled   { background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #9E9E9E; }
+    .status-badge--canceled .dot { background: #9E9E9E; }
+    .status-badge--returned   { background: #F1F5F9; border: 0.5px solid #94A3B8; color: #64748B; }
+    .status-badge--returned .dot { background: #94A3B8; }
+    .status-badge--cancellation-requested { background: #FFF5E6; border: 0.5px solid #F59E0B; color: #B45309; }
+    .status-badge--cancellation-requested .dot { background: #F59E0B; }
 
     .order-view-link { font-size: 12px; font-weight: 700; color: #005EB8; text-decoration: none; }
     .order-view-link:hover { text-decoration: underline; }
@@ -297,36 +303,36 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="clickable-row" onclick="window.location='order-detail.html?id=OKU-2026-00418'">
+                  <tr class="clickable-row" data-order-num="OKU-2026-00460" onclick="window.location='order-detail.html?id=OKU-2026-00460'">
+                    <td class="col-order">OKU-2026-00460</td>
+                    <td class="col-date">Aug 08, 2026</td>
+                    <td class="col-for"><span class="ordered-for-customer">ABC Industries</span></td>
+                    <td class="col-items">3</td>
+                    <td class="col-total">$842.00</td>
+                    <td class="col-status"><span class="status-badge status-badge--open-order"><span class="dot"></span>Open Order</span></td>
+                  </tr>
+                  <tr class="clickable-row" data-order-num="OKU-2026-00418" onclick="window.location='order-detail.html?id=OKU-2026-00418'">
                     <td class="col-order">OKU-2026-00418</td>
                     <td class="col-date">Feb 22, 2026</td>
                     <td class="col-for"><span class="ordered-for-customer">ABC Industries</span></td>
                     <td class="col-items">3</td>
                     <td class="col-total">$842.25</td>
-                    <td class="col-status"><span class="status-badge status-badge--processing"><span class="dot"></span>Processing</span></td>
+                    <td class="col-status"><span class="status-badge status-badge--open-order"><span class="dot"></span>Open Order</span></td>
                   </tr>
-                  <tr class="clickable-row" onclick="window.location='order-detail.html?id=OKU-2026-00392'">
+                  <tr class="clickable-row" data-order-num="OKU-2026-00392" onclick="window.location='order-detail.html?id=OKU-2026-00392'">
                     <td class="col-order">OKU-2026-00392</td>
                     <td class="col-date">Feb 18, 2026</td>
                     <td class="col-for"><span class="ordered-for-self">Self</span></td>
                     <td class="col-items">6</td>
                     <td class="col-total">$1,204.00</td>
-                    <td class="col-status"><span class="status-badge status-badge--shipped"><span class="dot"></span>Shipped</span></td>
+                    <td class="col-status"><span class="status-badge status-badge--open-order"><span class="dot"></span>Open Order</span></td>
                   </tr>
-                  <tr class="clickable-row" onclick="window.location='order-detail.html?id=OKU-2026-00355'">
+                  <tr class="clickable-row" data-order-num="OKU-2026-00355" onclick="window.location='order-detail.html?id=OKU-2026-00355'">
                     <td class="col-order">OKU-2026-00355</td>
                     <td class="col-date">Feb 10, 2026</td>
                     <td class="col-for"><span class="ordered-for-customer">Delta Components</span></td>
                     <td class="col-items">1</td>
                     <td class="col-total">$412.00</td>
-                    <td class="col-status"><span class="status-badge status-badge--delivered"><span class="dot"></span>Delivered</span></td>
-                  </tr>
-                  <tr class="clickable-row" onclick="window.location='order-detail.html?id=OKU-2026-00310'">
-                    <td class="col-order">OKU-2026-00310</td>
-                    <td class="col-date">Feb 02, 2026</td>
-                    <td class="col-for"><span class="ordered-for-self">Self</span></td>
-                    <td class="col-items">2</td>
-                    <td class="col-total">$124.50</td>
                     <td class="col-status"><span class="status-badge status-badge--delivered"><span class="dot"></span>Delivered</span></td>
                   </tr>
                 </tbody>
@@ -736,6 +742,24 @@
       updatePendingAddrKpi();
 
     })();
+  </script>
+
+  <!-- Patch order status cells from localStorage cancel state -->
+  <script>
+  (function () {
+    var cancelState = {};
+    try { cancelState = JSON.parse(localStorage.getItem('okuma_cancel_state') || '{}'); } catch (e) {}
+    var rows = document.querySelectorAll('tr[data-order-num]');
+    rows.forEach(function (row) {
+      var num = row.getAttribute('data-order-num');
+      if (cancelState[num] === 'cancel') {
+        var statusTd = row.querySelector('.col-status');
+        if (statusTd) {
+          statusTd.innerHTML = '<span class="status-badge status-badge--cancellation-requested"><span class="dot"></span>Cancellation Requested</span>';
+        }
+      }
+    });
+  })();
   </script>
 
   <!-- Browse Parts — switch machine confirmation modal -->

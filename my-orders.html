@@ -233,6 +233,9 @@
     }
 
     .col-total-val { font-weight: 700; }
+    .orders-price-stack { display: flex; flex-direction: column; gap: 1px; }
+    .orders-price-orig  { font-size: 11px; font-weight: 400; color: #9E9E9E; text-decoration: line-through; line-height: 1; }
+    .orders-price-disc  { font-size: 13px; font-weight: 700; color: #1A1A1A; line-height: 1; }
 
     /* â”€â”€ STATUS BADGES â”€â”€ */
     .status-badge {
@@ -263,6 +266,8 @@
     .status-badge--shipped .dot { background: #68D2DF; }
     .status-badge--cancelled  { background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #9E9E9E; }
     .status-badge--cancelled .dot { background: #9E9E9E; }
+    .status-badge--cancellation-requested { background: #FFF5E6; border: 0.5px solid #F59E0B; color: #B45309; }
+    .status-badge--cancellation-requested .dot { background: #F59E0B; }
 
     /* â”€â”€ TABLE FOOTER â”€â”€ */
     .orders-foot {
@@ -446,6 +451,7 @@
             <option value="delivered">Delivered</option>
             <option value="canceled">Canceled</option>
             <option value="returned">Returned</option>
+            <option value="cancellation-requested">Cancellation Requested</option>
           </select>
           <svg class="filter-wrap__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M3 5l4 4 4-4" stroke="#717171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -543,6 +549,7 @@
 
       var ALL_ORDERS = [
         /* ── AC demo orders (Synapse status vocabulary) ── */
+        { num: 'OKU-2026-00461', date: 'Aug 10, 2026', dateSort: 20260810, items: 2,  total: 986.00,  status: 'open-order', orderedFor: 'Delta Components',    machine: 'LB-4431-M' },
         { num: 'OKU-2026-00460', date: 'Aug 08, 2026', dateSort: 20260808, items: 3,  total: 842.00,  status: 'open-order', orderedFor: 'ABC Industries',      machine: 'M5-2891-K' },
         { num: 'OKU-2026-00458', date: 'Aug 05, 2026', dateSort: 20260805, items: 2,  total: 725.00,  status: 'canceled',   orderedFor: 'Delta Components',    machine: 'LB-4431-M' },
         { num: 'OKU-2026-00455', date: 'Jul 28, 2026', dateSort: 20260728, items: 2,  total: 491.00,  status: 'delivered',  orderedFor: 'Keystone Precision',  machine: 'L2-1108-A' },
@@ -572,28 +579,38 @@
       var filteredOrders = ALL_ORDERS.slice();
 
       var BADGE_CLASS = {
-        'open-order': 'status-badge--open-order',
-        'invoiced':   'status-badge--invoiced',
-        'delivered':  'status-badge--delivered',
-        'canceled':   'status-badge--canceled',
-        'returned':   'status-badge--returned',
-        'processing': 'status-badge--open-order',
-        'shipped':    'status-badge--shipped',
-        'cancelled':  'status-badge--canceled'
+        'open-order':              'status-badge--open-order',
+        'invoiced':                'status-badge--invoiced',
+        'delivered':               'status-badge--delivered',
+        'canceled':                'status-badge--canceled',
+        'returned':                'status-badge--returned',
+        'cancellation-requested':  'status-badge--cancellation-requested',
+        'processing':              'status-badge--open-order',
+        'shipped':                 'status-badge--shipped',
+        'cancelled':               'status-badge--canceled'
       };
       var STATUS_LABELS = {
-        'open-order': 'Open Order',
-        'invoiced':   'Invoiced',
-        'delivered':  'Delivered',
-        'canceled':   'Canceled',
-        'returned':   'Returned',
-        'processing': 'Open Order',
-        'shipped':    'Shipped',
-        'cancelled':  'Canceled'
+        'open-order':              'Open Order',
+        'invoiced':                'Invoiced',
+        'delivered':               'Delivered',
+        'canceled':                'Canceled',
+        'returned':                'Returned',
+        'cancellation-requested':  'Cancellation Requested',
+        'processing':              'Open Order',
+        'shipped':                 'Shipped',
+        'cancelled':               'Canceled'
       };
+
+      /* read persisted cancellation state from order-detail page */
+      var cancelState = {};
+      try { cancelState = JSON.parse(localStorage.getItem('okuma_cancel_state') || '{}'); } catch (e) {}
 
       function formatTotal(n) {
         return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+
+      function totalCell(o) {
+        return '<span class="col-total-val">' + formatTotal(o.total) + '</span>';
       }
 
       function statusBadge(s) {
@@ -620,13 +637,14 @@
                   ? '<span class="ordered-for-customer">' + o.orderedFor + '</span>'
                   : '<span class="ordered-for-self">Self</span>') + '</td>'
               : '';
+            var displayStatus = cancelState[o.num] === 'cancel' ? 'cancellation-requested' : o.status;
             return '<tr onclick="window.location=\'order-detail.html?id=' + o.num + '\'">' +
               '<td class="col-order"><span class="order-num-label">' + o.num + '</span></td>' +
               '<td class="col-date">' + o.date + '</td>' +
               forCell +
               '<td class="col-items">' + itemLabel + '</td>' +
-              '<td class="col-total"><span class="col-total-val">' + formatTotal(o.total) + '</span></td>' +
-              '<td class="col-status">' + statusBadge(o.status) + '</td>' +
+              '<td class="col-total">' + totalCell(o) + '</td>' +
+              '<td class="col-status">' + statusBadge(displayStatus) + '</td>' +
               '</tr>';
           }).join('');
         }
@@ -707,8 +725,9 @@
         var sort     = document.getElementById('sortFilter').value;
 
         filteredOrders = ALL_ORDERS.filter(function (o) {
+          var effectiveStatus = cancelState[o.num] === 'cancel' ? 'cancellation-requested' : o.status;
           var matchQuery    = !query    || o.num.toLowerCase().includes(query) || o.date.toLowerCase().includes(query);
-          var matchStatus   = !status   || o.status === status;
+          var matchStatus   = !status   || effectiveStatus === status;
           var matchMachine  = !machine  || o.machine === machine;
           var matchCustomer = !customer || (customer === '__self__' ? !o.orderedFor : o.orderedFor === customer);
           return matchQuery && matchStatus && matchMachine && matchCustomer;

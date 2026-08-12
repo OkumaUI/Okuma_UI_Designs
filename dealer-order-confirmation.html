@@ -206,12 +206,22 @@
 
     .it-col-part  { flex: 1; min-width: 0; }
     .it-col-qty   { width: 36px; flex-shrink: 0; text-align: center; }
-    .it-col-price { width: 80px; flex-shrink: 0; text-align: right; }
+    .it-col-price { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
 
     .it-part-name { font-size: 13px; font-weight: 700; color: #2C2A29; line-height: 1.3; }
     .it-part-pn   { font-size: 11px; color: #6B7280; margin-top: 2px; }
     .it-qty       { font-size: 13px; font-weight: 500; color: #2C2A29; text-align: center; display: block; padding-top: 2px; }
     .it-price     { font-size: 13px; font-weight: 700; color: #2C2A29; display: block; padding-top: 2px; }
+
+    /* Dealer discount pricing */
+    .price-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .price-orig  { font-size: 11px; font-weight: 400; color: #9E9E9E; text-decoration: line-through; line-height: 1; }
+    .price-disc  { font-size: 13px; font-weight: 700; color: #AD0000; line-height: 1; }
+    .disc-breakdown { width: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+    .disc-break__divider { border-top: 1px dashed #D0D0D0; margin-bottom: 3px; }
+    .disc-break__row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .disc-break__lbl { font-size: 10px; font-weight: 400; color: #6E6E6E; white-space: nowrap; }
+    .disc-break__val { font-size: 10px; font-weight: 500; color: #2E7D32; white-space: nowrap; }
 
     /* --- ORDER SUMMARY --- */
     .card__summary {
@@ -558,17 +568,34 @@
       set('conf-delivery', 'Delivery details will be confirmed with the customer once the order is processed.');
 
       // Parts list
+      var corpLbl  = draft.customer ? 'Corporate (5%)' : 'Stock Uplift (15%)';
+      var corpRate = draft.customer ? 0.05 : 0.15;
       var parts = draft.parts || [];
       var listEl = document.getElementById('conf-parts-list');
       if (parts.length) {
         listEl.innerHTML = parts.map(function (p) {
+          var lp       = p.listPrice || Math.round(p.price / 0.85 * 100) / 100;
+          var lineList = Math.round(lp * p.qty * 100) / 100;
+          var lineDisc = Math.round(p.price * p.qty * 100) / 100;
+          var itemD    = Math.round(lp * p.qty * 0.10 * 100) / 100;
+          var corpD    = Math.round(lp * p.qty * corpRate * 100) / 100;
           return '<div class="items-table__row">' +
             '<div class="it-col-part">' +
               '<div class="it-part-name">' + p.desc + '</div>' +
               '<div class="it-part-pn">' + p.id + '</div>' +
             '</div>' +
             '<div class="it-col-qty"><span class="it-qty">' + p.qty + '</span></div>' +
-            '<div class="it-col-price"><span class="it-price">$' + (p.price * p.qty).toFixed(2) + '</span></div>' +
+            '<div class="it-col-price">' +
+              '<div class="price-stack">' +
+                '<span class="price-orig">$' + lineList.toFixed(2) + '</span>' +
+                '<span class="price-disc">$' + lineDisc.toFixed(2) + '</span>' +
+              '</div>' +
+              '<div class="disc-breakdown">' +
+                '<div class="disc-break__divider"></div>' +
+                '<div class="disc-break__row"><span class="disc-break__lbl">Item discount (10%)</span><span class="disc-break__val">−$' + itemD.toFixed(2) + '</span></div>' +
+                '<div class="disc-break__row"><span class="disc-break__lbl">' + corpLbl + '</span><span class="disc-break__val">−$' + corpD.toFixed(2) + '</span></div>' +
+              '</div>' +
+            '</div>' +
           '</div>';
         }).join('');
       } else {
