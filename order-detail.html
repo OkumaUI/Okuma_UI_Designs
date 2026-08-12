@@ -81,12 +81,21 @@
       flex-shrink: 0;
     }
     .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .status-badge--processing { background: #FFF9EF; border: 0.5px solid #FFB549; color: #FFB549; }
+    .status-badge--open-order { background: #FFF9EF; border: 0.5px solid #FFB549; color: #E69A00; }
+    .status-badge--open-order .dot { background: #FFB549; }
+    .status-badge--invoiced   { background: #E8F2FF; border: 0.5px solid #4D94E0; color: #005EB8; }
+    .status-badge--invoiced .dot { background: #4D94E0; }
+    .status-badge--delivered  { background: #F4F9F1; border: 0.5px solid #74AA50; color: #74AA50; }
+    .status-badge--delivered .dot { background: #74AA50; }
+    .status-badge--canceled   { background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #9E9E9E; }
+    .status-badge--canceled .dot { background: #9E9E9E; }
+    .status-badge--returned   { background: #F1F5F9; border: 0.5px solid #94A3B8; color: #64748B; }
+    .status-badge--returned .dot { background: #94A3B8; }
+    /* legacy aliases kept for backwards-compat */
+    .status-badge--processing { background: #FFF9EF; border: 0.5px solid #FFB549; color: #E69A00; }
     .status-badge--processing .dot { background: #FFB549; }
     .status-badge--shipped    { background: #F0FCFD; border: 0.5px solid #68D2DF; color: #68D2DF; }
     .status-badge--shipped .dot { background: #68D2DF; }
-    .status-badge--delivered  { background: #F4F9F1; border: 0.5px solid #74AA50; color: #74AA50; }
-    .status-badge--delivered .dot { background: #74AA50; }
     .status-badge--cancelled  { background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #9E9E9E; }
     .status-badge--cancelled .dot { background: #9E9E9E; }
 
@@ -215,7 +224,7 @@
     .items-tbl tbody tr:hover { background: #FAFAFA; }
 
     .it-name  { font-size: 13px; font-weight: 700; color: #1A1A1A; }
-    .it-pn    { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+    .it-pn    { font-size: 11px; color: #9E9E9E; margin-top: 6px; }
     .ordered-for-label { font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
     .ordered-for-strip { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #EAF2FF; border-left: 3px solid #005EB8; border-radius: 2px; }
     .ordered-for-strip__mach { font-size: 14px; font-weight: 700; color: #005EB8; }
@@ -257,6 +266,11 @@
       font-size: 13px; font-weight: 700; color: #005EB8; text-decoration: none;
     }
     .tracking-link:hover { text-decoration: underline; }
+    .tracking-cell {
+      white-space: nowrap;
+      padding: 0;
+      width: 1%;
+    }
 
     /* ACTIONS */
     .action-stack { display: flex; flex-direction: column; gap: 10px; }
@@ -381,6 +395,13 @@
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
     #rc-toast-close:hover { color: #1A1A1A; }
+
+    /* ── CANCEL INELIGIBLE NOTICE ── */
+    .cancel-ineligible-notice {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #FFF5F5; border: 1px solid #FFC9C9; border-radius: 4px;
+      padding: 12px 16px; font-size: 13px; color: #C0392B; margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -427,8 +448,130 @@
 
     /* ─── ORDER DATA ─────────────────────────────────────── */
     var DATA = {
+
+      /* ── AC demo orders — Synapse status vocabulary ─────────────────── */
+
+      /* AC2 Case: All Open Order → header = Open Order (AC1 baseline) | Cancel eligible */
+      'OKU-2026-00460': {
+        num: 'OKU-2026-00460', date: 'Aug 08, 2026', status: 'open-order', cancelEligible: true,
+        orderedFor: 'ABC Industries', poRef: 'ABC-PO-7800', placedBy: 'James Hartwell',
+        ship: { method: 'UPS Ground', tracking: null, estDelivery: 'Aug 18, 2026',
+          addr: { name: 'ABC Industries — Receiving Dock', street: '4521 Commerce Drive', city: 'Charlotte, NC 28208, USA' } },
+        steps: [
+          { label: 'Order Placed', date: 'Aug 08, 2026', s: 'done'    },
+          { label: 'Confirmed',    date: 'Aug 09, 2026', s: 'active'  },
+          { label: 'Shipped',      date: 'Est. Aug 13',  s: 'pending' },
+          { label: 'Delivered',    date: 'Est. Aug 18',  s: 'pending' }
+        ],
+        items: [
+          { name: 'Coolant Pump Assembly', pn: 'E4809-045-017-A', mach: 'LU300-M', ser: 'M5-2891-K', qty: 1, price: 520.00, img: 'images/product-coolant-pump.png', lineStatus: 'open-order', lineTracking: null },
+          { name: 'Servo Drive Belt',      pn: 'B0612-045-H8',    mach: 'LU300-M', ser: 'M5-2891-K', qty: 2, price: 86.50,  img: 'images/product-servo-belt.png',   lineStatus: 'open-order', lineTracking: null },
+          { name: 'O-Ring Seal Kit',       pn: 'OR-0045-SLK',     mach: 'LU300-M', ser: 'M5-2891-K', qty: 3, price: 18.00,  img: null,                               lineStatus: 'open-order', lineTracking: null }
+        ],
+        sum: { subtotal: 747.00, shipping: 45.00, tax: 50.00, total: 842.00 }
+      },
+
+      /* Cancel ineligible demo — 24-hour window passed */
+      'OKU-2026-00461': {
+        num: 'OKU-2026-00461', date: 'Aug 10, 2026', status: 'open-order',
+        cancelEligible: false,
+        cancelIneligibleReason: 'The 24-hour cancellation window for this order has passed.',
+        orderedFor: 'Delta Components', poRef: 'DLT-PO-3460', placedBy: 'James Hartwell',
+        ship: { method: 'UPS Ground', tracking: null, estDelivery: 'Aug 20, 2026',
+          addr: { name: 'Delta Components — Main Plant', street: '810 Industrial Pkwy', city: 'Atlanta, GA 30301, USA' } },
+        steps: [
+          { label: 'Order Placed', date: 'Aug 10, 2026', s: 'done'    },
+          { label: 'Confirmed',    date: 'Aug 11, 2026', s: 'active'  },
+          { label: 'Shipped',      date: 'Est. Aug 15',  s: 'pending' },
+          { label: 'Delivered',    date: 'Est. Aug 20',  s: 'pending' }
+        ],
+        items: [
+          { name: 'Spindle Bearing Unit', pn: 'SK-2291-001',  mach: 'LB2000 EX III', ser: 'LB-4431-M', qty: 1, price: 720.00, img: null,                               lineStatus: 'open-order', lineTracking: null },
+          { name: 'Servo Drive Belt',     pn: 'B0612-045-H8', mach: 'LB2000 EX III', ser: 'LB-4431-M', qty: 2, price: 86.50,  img: 'images/product-servo-belt.png',   lineStatus: 'open-order', lineTracking: null }
+        ],
+        sum: { subtotal: 893.00, shipping: 45.00, tax: 48.00, total: 986.00 }
+      },
+
+      /* AC2 Case: Canceled + Open Order → header = Canceled */
+      'OKU-2026-00458': {
+        num: 'OKU-2026-00458', date: 'Aug 05, 2026', status: 'canceled',
+        orderedFor: 'Delta Components', poRef: 'DLT-PO-3455', placedBy: 'James Hartwell',
+        ship: { method: 'UPS Ground', tracking: null, estDelivery: null,
+          addr: { name: 'Delta Components — Main Plant', street: '810 Industrial Pkwy', city: 'Atlanta, GA 30301, USA' } },
+        steps: [
+          { label: 'Order Placed', date: 'Aug 05, 2026', s: 'done'    },
+          { label: 'Confirmed',    date: '—',            s: 'pending' },
+          { label: 'Shipped',      date: '—',            s: 'pending' },
+          { label: 'Delivered',    date: '—',            s: 'pending' }
+        ],
+        items: [
+          { name: 'Coolant Pump Assembly', pn: 'E4809-045-017-A', mach: 'LB2000 EX III', ser: 'LB-4431-M', qty: 1, price: 520.00, img: 'images/product-coolant-pump.png', lineStatus: 'canceled',   lineTracking: null },
+          { name: 'Servo Drive Belt',      pn: 'B0612-045-H8',    mach: 'LB2000 EX III', ser: 'LB-4431-M', qty: 2, price: 86.50,  img: 'images/product-servo-belt.png',   lineStatus: 'open-order', lineTracking: null }
+        ],
+        sum: { subtotal: 693.00, shipping: 0.00, tax: 32.00, total: 725.00 }
+      },
+
+      /* AC2 Case: Invoiced + Delivered → header = Delivered (Delivered is lower) */
+      'OKU-2026-00455': {
+        num: 'OKU-2026-00455', date: 'Jul 28, 2026', status: 'delivered',
+        orderedFor: 'Keystone Precision', poRef: 'KP-PO-1210', placedBy: 'James Hartwell',
+        ship: { method: 'FedEx Express', tracking: 'SYN-TRK-44279', shippedDate: 'Jul 30, 2026', estDelivery: 'Aug 01, 2026', deliveredDate: 'Aug 01, 2026',
+          addr: { name: 'Keystone Precision — Receiving', street: '1420 Foundry Lane', city: 'Cleveland, OH 44101, USA' } },
+        steps: [
+          { label: 'Order Placed', date: 'Jul 28, 2026', s: 'done' },
+          { label: 'Confirmed',    date: 'Jul 29, 2026', s: 'done' },
+          { label: 'Shipped',      date: 'Jul 30, 2026', s: 'done' },
+          { label: 'Delivered',    date: 'Aug 01, 2026', s: 'done' }
+        ],
+        items: [
+          { name: 'Plate Bearing',   pn: '525-0100-11', mach: 'LB3000 EX III', ser: 'L2-1108-A', qty: 1, price: 380.00, img: 'images/product-plate-bearing.png', lineStatus: 'invoiced',  lineTracking: 'SYN-TRK-44279' },
+          { name: 'O-Ring Seal Kit', pn: 'OR-0045-SLK', mach: 'LB3000 EX III', ser: 'L2-1108-A', qty: 3, price: 18.00,  img: null,                               lineStatus: 'delivered', lineTracking: 'SYN-TRK-44280' }
+        ],
+        sum: { subtotal: 434.00, shipping: 35.00, tax: 22.00, total: 491.00 }
+      },
+
+      /* AC2 Case: Returned + Invoiced → header = Invoiced (Returned is terminal, excluded from rollup) */
+      'OKU-2026-00452': {
+        num: 'OKU-2026-00452', date: 'Jul 20, 2026', status: 'invoiced',
+        orderedFor: 'ABC Industries', poRef: 'ABC-PO-7795', placedBy: 'James Hartwell',
+        ship: { method: 'UPS Ground', tracking: '1Z999DD10112233445', shippedDate: 'Jul 22, 2026', estDelivery: 'Jul 26, 2026', deliveredDate: 'Jul 25, 2026',
+          addr: { name: 'ABC Industries — Receiving Dock', street: '4521 Commerce Drive', city: 'Charlotte, NC 28208, USA' } },
+        steps: [
+          { label: 'Order Placed', date: 'Jul 20, 2026', s: 'done' },
+          { label: 'Confirmed',    date: 'Jul 21, 2026', s: 'done' },
+          { label: 'Shipped',      date: 'Jul 22, 2026', s: 'done' },
+          { label: 'Delivered',    date: 'Jul 25, 2026', s: 'done' }
+        ],
+        items: [
+          { name: 'Chuck Jaw Set (3-pc)', pn: 'A1B-0092-330', mach: 'LU300-M', ser: 'M5-2891-K', qty: 1, price: 246.00, img: null,                               lineStatus: 'returned', lineTracking: null },
+          { name: 'Servo Drive Belt',     pn: 'B0612-045-H8',  mach: 'LU300-M', ser: 'M5-2891-K', qty: 2, price: 86.50,  img: 'images/product-servo-belt.png',   lineStatus: 'invoiced', lineTracking: 'SYN-TRK-44276' }
+        ],
+        sum: { subtotal: 419.00, shipping: 25.00, tax: 19.00, total: 463.00 }
+      },
+
+      /* AC2 Case: All Returned → header = Returned */
+      'OKU-2026-00449': {
+        num: 'OKU-2026-00449', date: 'Jul 12, 2026', status: 'returned',
+        orderedFor: null, poRef: null, placedBy: 'James Hartwell',
+        ship: { method: 'UPS Ground', tracking: '1Z999CC10998877665', shippedDate: 'Jul 14, 2026', estDelivery: 'Jul 18, 2026', deliveredDate: 'Jul 17, 2026',
+          addr: { name: 'Okuma HQ — Warehouse B', street: '11900 Cottonwood Street', city: 'Charlotte, NC 28214, USA' } },
+        steps: [
+          { label: 'Order Placed', date: 'Jul 12, 2026', s: 'done' },
+          { label: 'Confirmed',    date: 'Jul 13, 2026', s: 'done' },
+          { label: 'Shipped',      date: 'Jul 14, 2026', s: 'done' },
+          { label: 'Delivered',    date: 'Jul 17, 2026', s: 'done' }
+        ],
+        items: [
+          { name: 'O-Ring Seal Kit',  pn: 'OR-0045-SLK', mach: 'MULTUS U3000', ser: 'MU-9102-L', qty: 2, price: 18.00, img: null, lineStatus: 'returned', lineTracking: null },
+          { name: 'Turret Index Pin', pn: 'TIP-4421-K',  mach: 'MULTUS U3000', ser: 'MU-9102-L', qty: 1, price: 51.00, img: null, lineStatus: 'returned', lineTracking: null }
+        ],
+        sum: { subtotal: 87.00, shipping: 15.00, tax: 5.00, total: 107.00 }
+      },
+
+      /* ── Existing orders ─────────────────────────────────────────────── */
+
       'OKU-2026-00418': {
-        num: 'OKU-2026-00418', date: 'Feb 22, 2026', status: 'processing',
+        num: 'OKU-2026-00418', date: 'Feb 22, 2026', status: 'open-order',
         orderedFor: 'ABC Industries', poRef: 'ABC-PO-7788', placedBy: 'James Hartwell',
         ship: {
           method: 'UPS Ground', tracking: null,
@@ -449,7 +592,7 @@
         sum: { subtotal: 747.00, shipping: 45.00, tax: 50.25, total: 842.25 }
       },
       'OKU-2026-00392': {
-        num: 'OKU-2026-00392', date: 'Feb 18, 2026', status: 'shipped',
+        num: 'OKU-2026-00392', date: 'Feb 18, 2026', status: 'open-order',
         orderedFor: null, poRef: null, placedBy: 'James Hartwell',
         ship: {
           method: 'UPS Ground', tracking: '1Z999BB10884422113',
@@ -512,7 +655,7 @@
         sum: { subtotal: 104.50, shipping: 12.00, tax: 8.00, total: 124.50 }
       },
       'OKU-2026-00445': {
-        num: 'OKU-2026-00445', date: 'Jul 15, 2026', status: 'processing',
+        num: 'OKU-2026-00445', date: 'Jul 15, 2026', status: 'open-order',
         orderedFor: 'Delta Components', poRef: 'DLT-PO-3418', placedBy: 'James Hartwell',
         ship: {
           method: 'UPS Ground', tracking: null,
@@ -533,7 +676,7 @@
         sum: { subtotal: 1413.00, shipping: 55.00, tax: 92.00, total: 1560.00 }
       },
       'OKU-2026-00421': {
-        num: 'OKU-2026-00421', date: 'Jun 10, 2026', status: 'shipped',
+        num: 'OKU-2026-00421', date: 'Jun 10, 2026', status: 'open-order',
         orderedFor: 'ABC Industries', poRef: 'ABC-PO-7741', placedBy: 'James Hartwell',
         ship: {
           method: 'UPS Ground', tracking: '1Z999AA10123456784',
@@ -598,7 +741,7 @@
         sum: { subtotal: 47.80, shipping: 0, tax: 0, total: 47.80 }
       },
       'OKU-2026-00342': {
-        num: 'OKU-2026-00342', date: 'Apr 30, 2026', status: 'cancelled',
+        num: 'OKU-2026-00342', date: 'Apr 30, 2026', status: 'canceled',
         orderedFor: 'Franklin Engineering', poRef: 'FE-PO-0092', placedBy: 'James Hartwell',
         ship: {
           method: 'UPS Ground', tracking: null,
@@ -618,7 +761,7 @@
         sum: { subtotal: 606.50, shipping: 0, tax: 5.50, total: 612.00 }
       },
       'OKU-2026-00301': {
-        num: 'OKU-2026-00301', date: 'Apr 12, 2026', status: 'processing',
+        num: 'OKU-2026-00301', date: 'Apr 12, 2026', status: 'open-order',
         orderedFor: null, poRef: null, placedBy: 'James Hartwell',
         ship: {
           method: 'UPS Ground', tracking: null,
@@ -865,13 +1008,27 @@
       return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
     var BADGE = {
-      processing: 'status-badge--processing',
-      shipped:    'status-badge--shipped',
-      delivered:  'status-badge--delivered',
-      cancelled:  'status-badge--cancelled'
+      'open-order': 'status-badge--open-order',
+      'invoiced':   'status-badge--invoiced',
+      'delivered':  'status-badge--delivered',
+      'canceled':   'status-badge--canceled',
+      'returned':   'status-badge--returned',
+      'processing': 'status-badge--open-order',
+      'shipped':    'status-badge--shipped',
+      'cancelled':  'status-badge--canceled'
+    };
+    var BADGE_LABELS = {
+      'open-order': 'Open Order',
+      'invoiced':   'Invoiced',
+      'delivered':  'Delivered',
+      'canceled':   'Canceled',
+      'returned':   'Returned',
+      'processing': 'Open Order',
+      'shipped':    'Shipped',
+      'cancelled':  'Canceled'
     };
     function badge(s) {
-      var lbl = s.charAt(0).toUpperCase() + s.slice(1);
+      var lbl = BADGE_LABELS[s] || (s.charAt(0).toUpperCase() + s.slice(1));
       return '<span class="status-badge ' + (BADGE[s] || '') + '"><span class="dot"></span>' + lbl + '</span>';
     }
     function checkIcon() {
@@ -887,21 +1044,44 @@
       return '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v8M4 7l3 3.5L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11v1A1.5 1.5 0 0 0 2.5 13.5h9A1.5 1.5 0 0 0 13 12v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     }
 
+    /* ─── STATUS ROLLUP (AC2) ─────────────────────────── */
+    var LINE_STATUS_MAP = { 'open-order': 1, canceled: 0, delivered: 2, invoiced: 3 };
+    var ORDER_STATUS_MAP = { processing: 'open-order', shipped: 'open-order', cancelled: 'canceled' };
+
+    function resolveLineStatus(it, orderStatus) {
+      return it.lineStatus || ORDER_STATUS_MAP[orderStatus] || orderStatus;
+    }
+
+    function deriveHeaderStatus(o) {
+      var statuses = o.items.map(function(it) { return resolveLineStatus(it, o.status); });
+      var allReturned = statuses.every(function(s) { return s === 'returned'; });
+      if (allReturned) return 'returned';
+      var nonReturned = statuses.filter(function(s) { return s !== 'returned'; });
+      if (!nonReturned.length) return 'returned';
+      return nonReturned.reduce(function(min, s) {
+        var minR = LINE_STATUS_MAP[min] !== undefined ? LINE_STATUS_MAP[min] : 999;
+        var sR   = LINE_STATUS_MAP[s]   !== undefined ? LINE_STATUS_MAP[s]   : 999;
+        return sR < minR ? s : min;
+      });
+    }
+
     /* ─── RENDER ───────────────────────────────────────── */
     function render(o) {
+      var derivedStatus = deriveHeaderStatus(o);
+
       document.title = o.num + ' — Okuma Parts Portal';
       document.getElementById('bcId').textContent = o.num;
       document.getElementById('pgTitle').textContent = o.num;
       document.getElementById('pgMeta').textContent =
         'Placed ' + o.date + (o.orderedFor ? ' · For ' + o.orderedFor : '');
-      document.getElementById('pgBadge').innerHTML = badge(o.status);
+      document.getElementById('pgBadge').innerHTML = badge(derivedStatus);
 
       var html = '';
 
-      if (o.status === 'cancelled') {
+      if (derivedStatus === 'canceled') {
         html += '<div class="cancelled-banner">' +
           '<svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.5" stroke="#C0392B" stroke-width="1.4"/><path d="M7.5 4.5v3.5" stroke="#C0392B" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r="0.75" fill="#C0392B"/></svg>' +
-          'This order was cancelled. Items were not shipped. Contact support if you need assistance.' +
+          'This order was canceled. Items were not shipped. Contact support if you need assistance.' +
           '</div>';
       }
 
@@ -961,31 +1141,55 @@
           '</div>'
         : '';
 
-      var rcType  = (o.status === 'delivered' || o.status === 'shipped') ? 'return' : 'cancel';
-      var canAct  = o.status !== 'cancelled' && !!o.orderedFor;
+      var hasActions = !!o.orderedFor;
+
+      var hasOpenOrderLines = o.items.some(function(it) { return resolveLineStatus(it, o.status) === 'open-order'; });
+      var ineligibleNotice = '';
+      if (o.cancelEligible === false && hasOpenOrderLines) {
+        ineligibleNotice = '<div class="cancel-ineligible-notice">' +
+          '<svg width="15" height="15" viewBox="0 0 15 15" fill="none" style="flex-shrink:0"><circle cx="7.5" cy="7.5" r="6.5" stroke="#C0392B" stroke-width="1.4"/><path d="M7.5 4.5v3.5" stroke="#C0392B" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r="0.75" fill="#C0392B"/></svg>' +
+          '<span>Cancel unavailable — ' + (o.cancelIneligibleReason || 'This order is not eligible for cancellation.') + '</span>' +
+          '</div>';
+      }
+
       var rows = o.items.map(function(it, idx) {
-        var lineTotal   = it.qty * it.price;
-        var key         = o.num + ':' + idx;
+        var lineStatus   = resolveLineStatus(it, o.status);
+        var lineTracking = it.hasOwnProperty('lineTracking') ? it.lineTracking : o.ship.tracking;
+        var lineTotal    = it.qty * it.price;
+        var key          = o.num + ':' + idx;
+
+        /* cancel: eligible open-order lines only; return: invoiced/delivered lines */
+        var lineCancelEligible = hasActions && o.cancelEligible !== false && lineStatus === 'open-order';
+        var lineReturnEligible = hasActions && (lineStatus === 'delivered' || lineStatus === 'invoiced');
+        var lineCanAct  = lineCancelEligible || lineReturnEligible;
+        var lineRcType  = lineReturnEligible ? 'return' : 'cancel';
+
         var reqState    = cancellationState[key];
         var reqBadge    = reqState === 'return' ? '<span class="cancel-req-badge">Return Requested</span>'
                         : reqState === 'cancel' ? '<span class="cancel-req-badge">Cancellation Requested</span>'
                         : '';
-        var btnLabel    = rcType === 'return' ? 'Request Return' : 'Request Cancellation';
-        var actCell     = (reqState || !canAct)
+        var btnLabel    = lineRcType === 'return' ? 'Request Return' : 'Cancel Item';
+        var actCell     = (reqState || !lineCanAct)
           ? ''
-          : '<button class="rc-btn" onclick="window.openRcModal(\'' + o.num + '\',' + idx + ',\'' + rcType + '\')" aria-label="' + btnLabel + ' for ' + it.name + '">' + btnLabel + '</button>';
+          : '<button class="rc-btn" onclick="window.openRcModal(\'' + o.num + '\',' + idx + ',\'' + lineRcType + '\')" aria-label="' + btnLabel + ' for ' + it.name + '">' + btnLabel + '</button>';
+
+        var trackingCell = lineTracking
+          ? '<a class="tracking-link" href="#" onclick="return false;">' + lineTracking + ' ' + extIcon() + '</a>'
+          : '<span style="font-size:12px;color:#9E9E9E;">Not yet shipped</span>';
 
         return '<tr>' +
           '<td data-rc-name="' + key + '"><div class="it-name">' + it.name + reqBadge + '</div><div class="it-pn">P/N: ' + it.pn + '</div></td>' +
           '<td class="r" style="width:50px"><span>' + it.qty + '</span></td>' +
           '<td class="r" style="width:95px"><span style="color:#4B4B4B">' + fmt(it.price) + '</span></td>' +
           '<td class="r" style="width:95px"><span class="it-linetotal">' + fmt(lineTotal) + '</span></td>' +
-          '<td style="width:130px">' + badge(o.status) + '</td>' +
-          (canAct ? '<td class="col-act-rc" data-rc-act="' + key + '">' + actCell + '</td>' : '') +
+          '<td style="width:130px">' + badge(lineStatus) + '</td>' +
+          '<td class="tracking-cell">' + trackingCell + '</td>' +
+          (hasActions ? '<td class="col-act-rc" data-rc-act="' + key + '">' + actCell + '</td>' : '') +
           '</tr>';
       }).join('');
 
       return strip +
+        ineligibleNotice +
         '<div class="det-card">' +
         '<div class="det-card__head">Items Ordered (' + o.items.length + ')</div>' +
         '<div class="tbl-scroll">' +
@@ -996,7 +1200,8 @@
         '<th class="r" style="width:95px">Unit Price</th>' +
         '<th class="r" style="width:95px">Total</th>' +
         '<th style="width:130px">Status</th>' +
-        (canAct ? '<th class="col-act-rc" style="width:150px"></th>' : '') +
+        '<th>Tracking</th>' +
+        (hasActions ? '<th class="col-act-rc" style="width:150px"></th>' : '') +
         '</tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
         '</table>' +
@@ -1017,17 +1222,11 @@
 
       html += '<div class="info-row"><span class="info-lbl">Shipping Method</span><span class="info-val">' + s.method + '</span></div>';
 
-      if (s.tracking) {
-        html += '<div class="info-row"><span class="info-lbl">Tracking Number</span>' +
-          '<a class="tracking-link" href="#" onclick="return false;">' + s.tracking + ' ' + extIcon() + '</a>' +
-          '</div>';
-      }
-
       if (s.shippedDate) {
         html += '<div class="info-row"><span class="info-lbl">Shipped On</span><span class="info-val">' + s.shippedDate + '</span></div>';
       }
 
-      if (o.status === 'delivered' && s.deliveredDate) {
+      if (s.deliveredDate) {
         html += '<div class="info-row"><span class="info-lbl">Delivered On</span><span class="info-val">' + s.deliveredDate + '</span></div>';
       }
 
@@ -1130,7 +1329,7 @@
         }
         var newStatusHtml = rcType === 'return'
           ? '<span class="status-badge status-badge--return-initiated"><span class="dot"></span>Return Initiated</span>'
-          : '<span class="status-badge status-badge--cancelled"><span class="dot"></span>Cancelled</span>';
+          : '<span class="status-badge status-badge--canceled"><span class="dot"></span>Canceled</span>';
         var targetCell = document.querySelector('[data-rc-name="' + key + '"]');
         if (targetCell) {
           var row      = targetCell.parentElement;
@@ -1173,7 +1372,7 @@
     /* ─── INIT ─────────────────────────────────────────── */
     var id = new URLSearchParams(window.location.search).get('id');
     var order = id && DATA[id];
-    render(order || DATA['OKU-2026-00421']);
+    render(order || DATA['OKU-2026-00460']);
 
   })();
   </script>
@@ -1195,29 +1394,18 @@
           <div class="rc-modal-info__name" id="rc-item-name"></div>
           <div class="rc-modal-info__qty"  id="rc-item-qty"></div>
         </div>
-        <p class="rc-modal-notice">Your request will be sent to the Okuma support team. You will be contacted within 1 business day to confirm.</p>
+        <p class="rc-modal-notice">Your request will be sent to your distributor.</p>
+        <p class="rc-modal-notice" style="font-size:12px;color:#717171;margin-top:6px;">Note: Cancellation is request-based — not guaranteed. Your dealer processes this outside the portal.</p>
         <div class="csw-modal__div"></div>
         <div class="rc-form-group">
           <label class="rc-form-label" for="rc-reason">Reason <span style="color:#C0392B">*</span></label>
           <select id="rc-reason" class="rc-form-select">
             <option value="" disabled selected>Select a reason…</option>
-            <optgroup label="Product / Quality">
-              <option>Item received damaged</option>
-              <option>Item is defective / not working</option>
-              <option>Incorrect part received</option>
-              <option>Part does not match description / spec</option>
-            </optgroup>
             <optgroup label="Order / Admin">
               <option>Ordered by mistake</option>
               <option>Duplicate order</option>
               <option>No longer needed</option>
-              <option>Better pricing found</option>
-            </optgroup>
-            <optgroup label="Logistics">
-              <option>Item not received (missing)</option>
-              <option>Delivery significantly delayed</option>
-            </optgroup>
-            <optgroup label="Other">
+              <option>Other</option>
               <option>Other (please describe)</option>
             </optgroup>
           </select>
