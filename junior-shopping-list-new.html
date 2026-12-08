@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Shopping List — Okuma Parts Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #FFFFFF; color: #1A1A1A; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    .main-area { flex: 1; min-width: 0; padding: 32px 32px 64px; display: flex; flex-direction: column; }
+
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #717171; margin-bottom: 20px; }
+    .breadcrumb a { color: #717171; text-decoration: none; }
+    .breadcrumb a:hover { color: #005EB8; text-decoration: underline; }
+    .breadcrumb__sep { color: #8C93AD; }
+    .breadcrumb__current { color: #1A1A1A; }
+
+    .page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-head__back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 4px; border: 1px solid #DEDEDE; background: #fff; color: #1A1A1A; text-decoration: none; flex-shrink: 0; transition: border-color .15s, background .15s; }
+    .page-head__back:hover { border-color: #005EB8; background: #F0F6FF; color: #005EB8; }
+    .page-head__back svg { width: 16px; height: 16px; }
+    .page-head__title { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+    .page-head__meta { font-size: 13px; color: #717171; margin-top: 3px; display: block; }
+
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 2px; padding: 5px 12px; font-size: 11px; font-weight: 700; background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #717171; }
+    .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #9E9E9E; }
+
+    .detail-layout { display: flex; gap: 20px; align-items: flex-start; }
+    .detail-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    .detail-aside { width: 308px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+
+    .det-card { border: 1px solid #DEDEDE; border-radius: 4px; overflow: hidden; }
+    .det-card__head { padding: 12px 20px; background: #F5F5F5; border-bottom: 1px solid #DEDEDE; font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: .5px; }
+    .det-card__body { padding: 20px; }
+
+    .fld { display: flex; flex-direction: column; gap: 6px; }
+    .fld + .fld { margin-top: 16px; }
+    .fld__lbl { font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: .4px; }
+    .fld__lbl i { color: #C0392B; font-style: normal; }
+    .inp, .sel { width: 100%; height: 40px; border: 1px solid #DEDEDE; border-radius: 4px; padding: 0 12px; font: 14px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1A1A1A; background: #fff; }
+    .inp:focus, .sel:focus { outline: none; border-color: #005EB8; }
+    .inp.err { border-color: #C0392B; }
+    .fld__err { font-size: 12px; color: #C0392B; display: none; }
+    .fld__err.show { display: block; }
+    .fld__hint { font-size: 12px; color: #9E9E9E; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid2 .fld + .fld { margin-top: 0; }
+
+    .add-row { display: grid; grid-template-columns: 1.6fr 1fr 90px auto; gap: 12px; align-items: end; }
+    .add-row .fld + .fld { margin-top: 0; }
+    .btn-add { height: 40px; padding: 0 20px; background: #005EB8; color: #fff; border: 1.5px solid #005EB8; border-radius: 2px; font: 700 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; transition: background .15s; white-space: nowrap; }
+    .btn-add:hover { background: #0B308E; }
+    .add-hint { margin-top: 12px; font-size: 12px; color: #9E9E9E; }
+    .add-hint a { color: #005EB8; text-decoration: none; font-weight: 700; }
+    .add-hint a:hover { text-decoration: underline; }
+
+    .items-tbl { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .items-tbl th { padding: 10px 16px; font-size: 11px; font-weight: 700; color: #9E9E9E; text-transform: uppercase; letter-spacing: .3px; text-align: left; border-bottom: 1px solid #DEDEDE; white-space: nowrap; background: #FAFAFA; }
+    .items-tbl th.r { text-align: right; }
+    .items-tbl td { padding: 12px 16px; border-bottom: 1px solid #F0F0F0; vertical-align: middle; font-size: 13px; }
+    .items-tbl tbody tr:last-child td { border-bottom: none; }
+    .it-name { font-weight: 700; }
+    .it-pn { font-size: 12px; margin-top: 2px; }
+    .it-var { font-size: 12px; color: #717171; margin-top: 2px; }
+    .r { text-align: right; }
+    .qty-inp { width: 64px; height: 34px; border: 1px solid #DEDEDE; border-radius: 4px; text-align: center; font: 14px 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .qty-inp:focus { outline: none; border-color: #005EB8; }
+    .rm-btn { background: none; border: none; cursor: pointer; color: #6E6E6E; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+    .rm-btn:hover { color: #AD0000; }
+    .tbl-scroll { overflow-x: auto; }
+    .empty { padding: 36px 20px; text-align: center; font-size: 14px; color: #6E6E6E; }
+
+    .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 13px; }
+    .sum-row__lbl { color: #717171; }
+    .sum-row__val { font-weight: 500; }
+    .sum-row__val--muted { color: #9E9E9E; font-style: italic; font-weight: 400; }
+    .sum-divider { height: 1px; background: #DEDEDE; margin: 10px 0; }
+    .sum-total { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 0; }
+    .sum-total__lbl { font-size: 14px; font-weight: 700; padding-top: 4px; }
+    .sum-total__val { font-size: 20px; font-weight: 800; color: #005EB8; }
+    .sum-total__excl { font-size: 10px; color: #9E9E9E; margin-top: 3px; text-align: right; }
+
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn-det { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 40px; border-radius: 2px; font: 700 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; text-decoration: none; border: 1.5px solid transparent; transition: background .15s, border-color .15s; }
+    .btn-det--primary { background: #005EB8; color: #fff; border-color: #005EB8; }
+    .btn-det--primary:hover { background: #0B308E; border-color: #0B308E; }
+    .btn-det--outline { background: #fff; color: #005EB8; border-color: #005EB8; }
+    .btn-det--outline:hover { background: #F0F6FF; }
+    .support-link { display: flex; align-items: center; justify-content: center; font-size: 13px; color: #717171; text-decoration: none; padding: 6px 0; }
+    .support-link:hover { color: #005EB8; }
+    .perm-note { display: flex; gap: 10px; background: #F0F6FF; border: 1px solid #C7DCFA; border-radius: 4px; padding: 12px 14px; font-size: 12px; color: #003D82; line-height: 1.5; }
+
+    @media (min-width: 769px) and (max-width: 1199px) { .main-area { padding: 24px 24px 48px; } .detail-aside { width: 268px; } }
+    @media (max-width: 900px) { .detail-layout { flex-direction: column; } .detail-aside { width: 100%; } .add-row { grid-template-columns: 1fr 1fr; } .add-row .btn-add { grid-column: 1 / -1; } }
+    @media (max-width: 768px) { .main-area { padding: 16px 16px 48px; } .page-head__title { font-size: 20px; } .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div id="okuma-header"></div>
+
+  <div class="app-body-shell">
+    <div id="okuma-sidebar" data-active="lists"></div>
+
+    <main class="main-area">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Home</a><span class="breadcrumb__sep">/</span>
+        <a href="junior-shopping-lists.html">Shopping Lists</a><span class="breadcrumb__sep">/</span>
+        <span class="breadcrumb__current" id="bcCur">New Shopping List</span>
+      </nav>
+
+      <div id="roleBar"></div>
+
+      <div class="page-head">
+        <a href="junior-shopping-lists.html" class="page-head__back" aria-label="Back to Shopping Lists">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+        </a>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <h1 class="page-head__title" id="pgTitle">New Shopping List</h1>
+            <span class="status-badge"><span class="dot"></span>Draft</span>
+          </div>
+          <span class="page-head__meta" id="pgMeta"></span>
+        </div>
+      </div>
+
+      <div class="detail-layout">
+        <div class="detail-main">
+
+          <div class="det-card">
+            <div class="det-card__head">List Details</div>
+            <div class="det-card__body">
+              <div class="grid2">
+                <div class="fld">
+                  <label class="fld__lbl" for="listName">List Name <i>*</i></label>
+                  <input class="inp" id="listName" type="text" maxlength="60" placeholder="e.g. Q3 Spindle Maintenance Parts">
+                  <span class="fld__err" id="nameErr">Enter a name for this list.</span>
+                </div>
+                <div class="fld">
+                  <label class="fld__lbl" for="machine">Machine</label>
+                  <select class="sel" id="machine"></select>
+                  <span class="fld__hint">Parts in this list are ordered for this machine.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="det-card">
+            <div class="det-card__head">Add Parts</div>
+            <div class="det-card__body">
+              <div class="add-row">
+                <div class="fld"><label class="fld__lbl" for="partSel">Product</label><select class="sel" id="partSel"></select></div>
+                <div class="fld"><label class="fld__lbl" for="varSel">Variant</label><select class="sel" id="varSel"></select></div>
+                <div class="fld"><label class="fld__lbl" for="qtyAdd">Qty</label><input class="inp" id="qtyAdd" type="number" min="1" value="1"></div>
+                <button type="button" class="btn-add" id="btnAdd">Add to List</button>
+              </div>
+              <p class="add-hint">Prices are your standard B2B price list or contract pricing. Looking for something else? <a href="parts-catalogue.html">Browse Parts</a></p>
+            </div>
+          </div>
+
+          <div class="det-card">
+            <div class="det-card__head" id="itemsHead">Items in List (0)</div>
+            <div class="tbl-scroll" id="itemsBody"></div>
+          </div>
+        </div>
+
+        <aside class="detail-aside">
+          <div class="det-card">
+            <div class="det-card__head">List Summary</div>
+            <div class="det-card__body" id="sumBody"></div>
+          </div>
+          <div class="perm-note">
+            <svg width="14" height="14" viewBox="0 0 13 13" fill="none" stroke="#003D82" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M6.5 6v2.5M6.5 4a.5.5 0 1 1 0 1.01"/></svg>
+            <span id="permTxt"></span>
+          </div>
+          <div class="action-stack">
+            <button type="button" class="btn-det btn-det--primary" id="btnSubmit">Submit for Approval</button>
+            <button type="button" class="btn-det btn-det--outline" id="btnDraft">Save as Draft</button>
+            <a href="junior-shopping-lists.html" class="support-link">Cancel</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="okuma-auth-footer"></div>
+  <script src="auth.js"></script>
+  <script src="components.js"></script>
+  <script src="buyer-roles.js"></script>
+  <script src="shopping-list-data.js"></script>
+  <script>
+  (function () {
+    var P = window.OKM_PARTS_CATALOG, fmt = window.okmFmt;
+    var MACHINES = [
+      { name: 'LU300-M', serial: 'M5-2891-K' }, { name: 'MULTUS U3000', serial: 'MU-9102-L' }, { name: 'LB2000 EX III', serial: 'LB-4431-M' },
+      { name: 'GENOS L200E', serial: 'L2-1108-A' }, { name: 'SPACE TURN LB3000', serial: 'LB-8821-X' }, { name: 'MB-56V AII', serial: 'MB-2234-P' }
+    ];
+    /* ⚠ GAP: the catalogue has no variant data. Placeholder options for the mockup only; price does not change by variant. */
+    var VARIANTS = { spindle: ['Standard', 'High-speed'], oring: ['Standard (Buna-N)', 'High-temp (Viton)'], belt: ['Standard', 'Heavy-duty'] };
+
+    var items = [], editing = null;
+    var $ = function (id) { return document.getElementById(id); };
+
+    /* machine + product pickers */
+    var curMachine = localStorage.getItem('okmDefaultMachine') || 'LU300-M';
+    $('machine').innerHTML = MACHINES.map(function (m) { return '<option value="' + m.name + '">' + m.name + ' · ' + m.serial + '</option>'; }).join('');
+    $('machine').value = curMachine;
+    $('partSel').innerHTML = Object.keys(P).map(function (k) { return '<option value="' + k + '">' + P[k].pn + ' — ' + P[k].name + ' (' + fmt(P[k].unit) + ')</option>'; }).join('');
+    function fillVariants() {
+      var v = VARIANTS[$('partSel').value];
+      $('varSel').innerHTML = v ? v.map(function (x) { return '<option>' + x + '</option>'; }).join('') : '<option value="">No variants</option>';
+      $('varSel').disabled = !v;
+    }
+    $('partSel').addEventListener('change', fillVariants); fillVariants();
+
+    function machineOf(name) { return MACHINES.filter(function (m) { return m.name === name; })[0] || MACHINES[0]; }
+
+    function render() {
+      $('itemsHead').textContent = 'Items in List (' + items.length + ')';
+      if (!items.length) {
+        $('itemsBody').innerHTML = '<div class="empty">No products added yet. Choose a product above and select <strong>Add to List</strong>.</div>';
+      } else {
+        $('itemsBody').innerHTML = '<table class="items-tbl"><thead><tr><th style="width:140px">Part #</th><th>Part Name</th><th style="width:90px">Qty</th><th class="r" style="width:105px">Unit Price</th><th class="r" style="width:105px">Line Total</th><th style="width:40px"></th></tr></thead><tbody>' +
+          items.map(function (it, i) {
+            return '<tr><td><div class="it-pn">' + it.pn + '</div></td><td><div class="it-name">' + it.name + '</div>' + (it.variant ? '<div class="it-var">Variant: ' + it.variant + '</div>' : '') + '</td>' +
+              '<td><input class="qty-inp" type="number" min="1" value="' + it.qty + '" data-i="' + i + '" aria-label="Quantity"></td>' +
+              '<td class="r">' + fmt(it.unit) + '</td><td class="r"><strong>' + fmt(it.qty * it.unit) + '</strong></td>' +
+              '<td><button type="button" class="rm-btn" data-rm="' + i + '" aria-label="Remove item"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 5 4 5 17.5 5"/><path d="M15.5 5l-.8 11.5a1.5 1.5 0 01-1.5 1.4H6.8a1.5 1.5 0 01-1.5-1.4L4.5 5"/><path d="M8 5V3.2a1 1 0 011-1h2a1 1 0 011 1V5"/></svg></button></td></tr>';
+          }).join('') + '</tbody></table>';
+        Array.prototype.forEach.call($('itemsBody').querySelectorAll('.qty-inp'), function (q) {
+          q.addEventListener('change', function () { var v = Math.max(1, parseInt(q.value, 10) || 1); items[+q.getAttribute('data-i')].qty = v; render(); });
+        });
+        Array.prototype.forEach.call($('itemsBody').querySelectorAll('[data-rm]'), function (b) {
+          b.addEventListener('click', function () { items.splice(+b.getAttribute('data-rm'), 1); render(); });
+        });
+      }
+      var total = items.reduce(function (s, i) { return s + i.qty * i.unit; }, 0), n = items.reduce(function (s, i) { return s + i.qty; }, 0);
+      $('sumBody').innerHTML =
+        '<div class="sum-row"><span class="sum-row__lbl">Subtotal (' + n + ' units)</span><span class="sum-row__val">' + fmt(total) + '</span></div>' +
+        '<div class="sum-row"><span class="sum-row__lbl">Pricing</span><span class="sum-row__val">Contract / list price</span></div>' +
+        '<div class="sum-row"><span class="sum-row__lbl">Shipping &amp; Handling</span><span class="sum-row__val sum-row__val--muted">Added at checkout</span></div>' +
+        '<div class="sum-row"><span class="sum-row__lbl">Tax</span><span class="sum-row__val sum-row__val--muted">Calculated at checkout</span></div>' +
+        '<div class="sum-divider"></div><div class="sum-total"><span class="sum-total__lbl">Total</span><div><div class="sum-total__val">' + fmt(total) + '</div><div class="sum-total__excl">excl. shipping &amp; tax</div></div></div>';
+    }
+
+    $('btnAdd').addEventListener('click', function () {
+      var k = $('partSel').value, p = P[k], q = Math.max(1, parseInt($('qtyAdd').value, 10) || 1);
+      var v = $('varSel').disabled ? '' : $('varSel').value, m = machineOf($('machine').value);
+      var ex = items.filter(function (i) { return i.pn === p.pn && (i.variant || '') === v; })[0];
+      if (ex) ex.qty += q; else items.push({ name: p.name, pn: p.pn, variant: v, mach: m.name, ser: m.serial, qty: q, unit: p.unit });
+      $('qtyAdd').value = 1; render();
+      window.okmToast('Added to list', p.name + ' × ' + q);
+    });
+    $('machine').addEventListener('change', function () {
+      var m = machineOf($('machine').value); items.forEach(function (i) { i.mach = m.name; i.ser = m.serial; });
+    });
+
+    function save(submit) {
+      var name = $('listName').value.trim(), ok = true;
+      $('nameErr').classList.toggle('show', !name); $('listName').classList.toggle('err', !name);
+      if (!name) { ok = false; $('listName').focus(); }
+      if (!items.length) { ok = false; window.okmToast('Add at least one product', 'A list needs one or more items before it can be saved.'); }
+      if (!ok) return;
+      var me = window.okmBuyerUser(), l = editing || { id: window.okmNextListId(), createdBy: me.name, created: window.OKM_TODAY, createdSort: window.OKM_TODAY_SORT,
+        submitted: null, submittedSort: 0, approver: null, decided: null, decisionNote: null, orderId: null };
+      l.name = name; l.items = items; l.status = 'draft';
+      var finish = function () {
+        if (submit) { l.status = 'ready'; l.submitted = window.OKM_TODAY; l.submittedSort = window.OKM_TODAY_SORT; }
+        window.okmSaveList(l);
+        try { sessionStorage.setItem('okmFlash', JSON.stringify(submit ? ['List submitted', 'Approvers have been notified.'] : ['Draft saved', 'Submit it for approval when you are ready.'])); } catch (e) {}
+        window.location = 'junior-shopping-list-detail.html?id=' + l.id;
+      };
+      if (submit) {
+        window.okmConfirm({ title: 'Submit for approval?', body: 'This list will move to <strong>Ready for Approval</strong>. A Senior Buyer or Company Admin will review the items, quantities and pricing. You will not be able to edit it while it is under review.', confirmLabel: 'Submit for Approval' }, finish);
+      } else { finish(); }
+    }
+    $('btnSubmit').addEventListener('click', function () { save(true); });
+    $('btnDraft').addEventListener('click', function () { save(false); });
+
+    /* edit mode (drafts only) */
+    var id = new URLSearchParams(window.location.search).get('id');
+    var src = id ? window.okmGetList(id) : null;
+    if (src && src.status === 'draft') {
+      editing = JSON.parse(JSON.stringify(src)); items = editing.items;
+      $('listName').value = editing.name; if (items[0]) $('machine').value = items[0].mach;
+      $('pgTitle').textContent = 'Edit Shopping List'; $('bcCur').textContent = editing.name;
+      $('pgMeta').textContent = editing.id + ' · Created ' + editing.created;
+    } else {
+      $('pgMeta').textContent = 'Add products, variants and quantities, then submit the list for approval.';
+    }
+
+    window.okmRenderRoleBar('roleBar', {
+      junior: 'Submitting sends the list to a Senior Buyer or Company Admin for approval.',
+      senior: 'You can build a list too; approval of your own list is handled in the same queue.'
+    }, function (r) { permText(); });
+    function permText() {
+      $('permTxt').innerHTML = 'Pricing is your standard B2B price list or contract pricing. After you submit, a <strong>Senior Buyer or Company Admin</strong> approves or rejects the list and completes checkout.';
+    }
+    permText(); render();
+  })();
+  </script>
+</body>
+</html>

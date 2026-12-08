@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval &amp; Quote Flow — Okuma Parts Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #FFFFFF; color: #1A1A1A; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    .main-area { flex: 1; min-width: 0; padding: 32px 32px 64px; max-width: 1180px; }
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #717171; margin-bottom: 20px; }
+    .breadcrumb a { color: #717171; text-decoration: none; }
+    .breadcrumb a:hover { color: #005EB8; text-decoration: underline; }
+    .breadcrumb__sep { color: #8C93AD; }
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+    .sub { font-size: 14px; color: #717171; margin: 4px 0 24px; max-width: 760px; line-height: 1.5; }
+    .flow { margin-bottom: 32px; }
+    .flow__title { font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+    .steps { list-style: none; border: 1px solid #DEDEDE; border-radius: 4px; overflow: hidden; }
+    .step { display: flex; gap: 16px; align-items: flex-start; padding: 16px 20px; border-bottom: 1px solid #F0F0F0; }
+    .step:last-child { border-bottom: none; }
+    .step__n { width: 28px; height: 28px; border-radius: 50%; background: #005EB8; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step__body { flex: 1; min-width: 0; }
+    .step__t { font-size: 14px; font-weight: 700; }
+    .step__d { font-size: 13px; color: #4B4B4B; margin-top: 3px; line-height: 1.5; }
+    .chip { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+    .chip--jr { background: #EAF2FF; color: #003D82; }
+    .chip--sr { background: #FFF9EF; color: #7A4F00; }
+    .chip--mc { background: #F4F9F1; color: #3F6B24; }
+    .step__go { flex-shrink: 0; display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border: 1.5px solid #005EB8; border-radius: 2px; color: #005EB8; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s; }
+    .step__go:hover { background: #F0F6FF; }
+    .step__go--na { border-color: #DEDEDE; color: #9E9E9E; cursor: default; }
+    .step__go--na:hover { background: none; }
+    .note { border: 1px solid #C7DCFA; background: #F0F6FF; border-radius: 4px; padding: 14px 18px; font-size: 13px; color: #003D82; line-height: 1.6; margin-bottom: 24px; }
+    .note code { background: #fff; border: 1px solid #C7DCFA; border-radius: 2px; padding: 1px 6px; font-size: 12px; }
+    .btn { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border: 1.5px solid #C0392B; background: #fff; color: #C0392B; border-radius: 2px; font: 700 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; }
+    .btn:hover { background: #FFF5F5; }
+    .gap { font-size: 12px; color: #7A4F00; margin-top: 6px; }
+    @media (max-width: 768px) { .main-area { padding: 16px 16px 48px; } .step { flex-wrap: wrap; } .step__go { margin-left: 44px; } }
+  </style>
+</head>
+<body>
+  <div id="okuma-header"></div>
+  <div class="app-body-shell">
+    <div id="okuma-sidebar" data-active="lists"></div>
+    <main class="main-area">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Home</a><span class="breadcrumb__sep">/</span>
+        <a href="shopping-lists.html">Shopping Lists</a><span class="breadcrumb__sep">/</span>
+        <span>Approval &amp; Quote Flow</span>
+      </nav>
+
+      <h1>Approval &amp; Quote Flow</h1>
+      <p class="sub">Walkthrough of the two B2B buyer workflows. The Junior Buyer prepares and submits; the Senior Buyer or Company Admin approves and checks out. Each role has its own pages (junior-… and senior-…); use the “Switch” link under the breadcrumb to jump between them. Changes you make are remembered in this browser.</p>
+
+      <div class="note">Sign in as a customer (<code>customer@okuma.com</code> / <code>customer123</code>) for steps 1–2 of each flow. The merchant step uses the dealer login (<code>dealer@okuma.com</code> / <code>dealer123</code>).</div>
+
+      <section class="flow">
+        <div class="flow__title">Workflow A — Shopping List approval</div>
+        <ol class="steps">
+          <li class="step"><span class="step__n">1</span><div class="step__body"><div class="step__t"><span class="chip chip--jr">Junior Buyer</span>Build the list</div><div class="step__d">Add products, variants and quantities. Save as a draft or submit; status becomes <strong>Ready for Approval</strong>.</div></div><a class="step__go" href="junior-shopping-list-new.html">Open builder</a></li>
+          <li class="step"><span class="step__n">2</span><div class="step__body"><div class="step__t"><span class="chip chip--sr">Senior Buyer / Admin</span>Find pending lists</div><div class="step__d">Filter the Shopping Lists area to the lists awaiting approval.</div></div><a class="step__go" href="senior-shopping-lists.html?filter=ready">Awaiting approval</a></li>
+          <li class="step"><span class="step__n">3</span><div class="step__body"><div class="step__t"><span class="chip chip--sr">Senior Buyer / Admin</span>Review and decide</div><div class="step__d">Check items, quantities and contract pricing, then <strong>Approve</strong> or <strong>Reject</strong> with a comment. The Junior Buyer is notified.</div></div><a class="step__go" href="senior-shopping-list-detail.html?id=SL-2026-00031">Review a list</a></li>
+          <li class="step"><span class="step__n">4</span><div class="step__body"><div class="step__t"><span class="chip chip--jr">Junior Buyer</span>If rejected: duplicate and resubmit</div><div class="step__d">Rejected lists are not edited. Duplicate the list, revise the draft copy and submit it as a new request.</div></div><a class="step__go" href="junior-shopping-list-detail.html?id=SL-2026-00021">Rejected list</a></li>
+          <li class="step"><span class="step__n">5</span><div class="step__body"><div class="step__t"><span class="chip chip--sr">Senior Buyer / Admin</span>If approved: convert to cart and check out</div><div class="step__d">Only the Senior Buyer or Company Admin converts the approved list to an active cart and places the order. The Junior Buyer never checks out.</div></div><a class="step__go" href="senior-shopping-list-detail.html?id=SL-2026-00024">Approved list</a></li>
+          <li class="step"><span class="step__n">6</span><div class="step__body"><div class="step__t">Cart and checkout</div><div class="step__d">Standard portal checkout: cart, shipping, payment, review, order confirmation.</div></div><a class="step__go" href="cart.html">Open cart</a></li>
+        </ol>
+      </section>
+
+      <section class="flow">
+        <div class="flow__title">Workflow B — Quote request</div>
+        <ol class="steps">
+          <li class="step"><span class="step__n">1</span><div class="step__body"><div class="step__t"><span class="chip chip--jr">Junior Buyer</span>Create the quote request</div><div class="step__d">Add parts to the quote basket and submit the request to the merchant. A new quote (next QUO number) is created with status <strong>Open</strong> and appears in My Quotes for the Junior Buyer, the Senior Buyer and the merchant.</div></div><a class="step__go" href="quote-basket.html">Quote basket</a></li>
+          <li class="step"><span class="step__n">2</span><div class="step__body"><div class="step__t"><span class="chip chip--jr">Junior Buyer</span>Submission confirmed</div><div class="step__d">Confirmation screen, then the request appears in My Quotes as <strong>Open</strong>.</div></div><a class="step__go" href="quote-confirmation.html">Confirmation</a></li>
+          <li class="step"><span class="step__n">3</span><div class="step__body"><div class="step__t"><span class="chip chip--mc">Merchant sales / Store Admin</span>Adjust and return the quote</div><div class="step__d">Sign in as the dealer, open the Open quote, set a price per line (or flag a part correction), add an <strong>order discount %</strong> and <strong>shipping</strong>, then Submit Response. Status becomes <strong>Responded</strong>.</div></div><a class="step__go" href="my-quotes.html">Merchant quote list</a></li>
+          <li class="step"><span class="step__n">4</span><div class="step__body"><div class="step__t"><span class="chip chip--jr">Junior Buyer</span>View the finalized quote</div><div class="step__d">The Junior Buyer can view the returned quote but has no accept or checkout authority.</div></div><a class="step__go" href="junior-quote-detail.html?id=QUO-2026-00089">View quote</a></li>
+          <li class="step"><span class="step__n">5</span><div class="step__body"><div class="step__t"><span class="chip chip--sr">Senior Buyer / Admin</span>Review, accept and check out</div><div class="step__d">The Senior Buyer or Company Admin reviews the quoted prices, discount and shipping, then clicks <strong>Accept Quote &amp; Add to Cart</strong>. Lines reach the cart at the quoted price (the corporate discount is not applied again) and the quote becomes Closed.</div></div><a class="step__go" href="senior-quote-detail.html?id=QUO-2026-00089">Review quote</a></li>
+        </ol>
+        <p class="gap">⚠ GAP: step 3 reuses the existing dealer response screen. The PDF does not specify the quote screens the merchant sees; confirm against the client’s B2B Edition setup.</p>
+      </section>
+
+      <p class="gap" style="margin-bottom:16px;">⚠ GAP: status labels, permissions and notification behaviour are assumptions from the source document and must be validated against the client’s B2B Edition configuration.</p>
+      <button class="btn" id="btnReset" type="button">Reset demo data</button>
+    </main>
+  </div>
+  <div id="okuma-auth-footer"></div>
+  <script src="auth.js"></script>
+  <script src="components.js"></script>
+  <script src="buyer-roles.js"></script>
+  <script src="shopping-list-data.js"></script>
+  <script>
+    document.getElementById('btnReset').addEventListener('click', function () {
+      window.okmConfirm({ title: 'Reset demo data?', body: 'Lists you created, submitted, approved or rejected in this browser will be cleared and the sample data restored.', confirmLabel: 'Reset', danger: true }, function () {
+        window.okmResetDemo(); window.okmToast('Demo data reset', 'Sample shopping lists restored.');
+      });
+    });
+  </script>
+</body>
+</html>

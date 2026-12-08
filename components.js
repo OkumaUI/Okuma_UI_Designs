@@ -151,6 +151,12 @@
 
   /* ---------- SIDEBAR (desktop: hover-expand rail; mobile: drawer) ---------- */
   var _dashHref = (_okuma_user && _okuma_user.role === 'dealer') ? 'dealer-dashboard.html' : 'dashboard.html';
+  var _buyerRole = (function () {
+    var m = /(?:^|\/)(junior|senior)-[^\/]*\.html$/i.exec(window.location.pathname);
+    if (m) return m[1].toLowerCase();
+    try { return localStorage.getItem('okmBuyerRole') === 'senior' ? 'senior' : 'junior'; } catch (e) { return 'junior'; }
+  })();
+  var _isDealerUser = !!(_okuma_user && _okuma_user.role === 'dealer');
   var SIDEBAR_ITEMS = [
     { key: 'dashboard', label: 'Dashboard', href: _dashHref,
       icon: '<rect x="2" y="2" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="11" y="2" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="2" y="11" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="11" y="11" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>' },
@@ -158,8 +164,10 @@
       icon: '<path d="M4 2h11a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="2"/><path d="M7 2v16M10 6h3M10 9h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
     { key: 'orders', label: 'My Orders', href: 'my-orders.html',
       icon: '<circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2"/><path d="M10 5.5V10l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
-    { key: 'quotes', label: 'My Quotes', href: 'my-quotes.html',
+    { key: 'quotes', label: 'My Quotes', href: _isDealerUser ? 'my-quotes.html' : _buyerRole + '-my-quotes.html',
       icon: '<path d="M5 2h6l4 4v12a1 1 0 01-1 1H5a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2v4h4M7 11h6M7 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+    { key: 'lists', label: 'Shopping Lists', href: _buyerRole + '-shopping-lists.html', customerOnly: true,
+      icon: '<path d="M4 4.5h12M4 10h12M4 15.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.5 15l1.5 1.5 3-3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
     { key: 'wishlist', label: 'My Wishlist', href: 'wishlist.html', customerOnly: true,
       icon: '<path d="M10 17s-7-4.35-7-9a4 4 0 0 1 7-2.64A4 4 0 0 1 17 8c0 4.65-7 9-7 9z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
     { key: 'account', label: 'My Account', href: (_okuma_user && _okuma_user.role === 'dealer') ? 'dealer-profile.html' : 'profile.html',
