@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Redirecting</title>
+<script>
+(function () {
+  var r = 'junior';
+  try { r = localStorage.getItem('okmBuyerRole') === 'senior' ? 'senior' : 'junior'; } catch (e) {}
+  window.location.replace(r + '-shopping-lists.html' + window.location.search);
+})();
+</script></head><body></body></html>

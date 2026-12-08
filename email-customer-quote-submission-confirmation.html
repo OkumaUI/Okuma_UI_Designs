@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Your Quote Request Has Been Submitted – Gosiger Industries</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-collapse: collapse; }
+    img { -ms-interpolation-mode: bicubic; border: 0; line-height: 100%; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background:#F0F1F3; }
+
+    .email-wrapper { background-color:#F0F1F3; padding:40px 16px; }
+    .email-card { background-color:#FFFFFF; max-width:620px; margin:0 auto; overflow:hidden; box-shadow:0px 2px 10px rgba(0,0,0,0.10); }
+
+    .dealer-header { background-color:#FFFFFF; padding:26px 32px 22px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .dealer-logo-main { font-size:23px; font-weight:800; color:#1A1A1A; letter-spacing:-0.5px; line-height:1; }
+    .dealer-logo-tagline { font-size:9px; font-weight:700; color:#E0891A; letter-spacing:1.2px; text-transform:uppercase; margin:3px 0 0; }
+    .dealer-address { text-align:right; color:#8A8A8A; font-size:12px; line-height:1.6; }
+
+    .title-rule { border-top:2px solid #1656C6; }
+    .title-block { text-align:center; padding:20px 32px; }
+    .title-main { color:#1656C6; font-size:19px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; margin:0 0 4px; }
+    .title-sub { color:#4A7FDB; font-size:15px; margin:0; }
+
+    .success-bar { background-color:#E9F6EC; padding:16px 32px; display:flex; align-items:flex-start; gap:12px; }
+    .success-icon { width:22px; height:22px; min-width:22px; border-radius:50%; background:#2E8B4C; color:#FFFFFF; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+    .success-title { color:#1E7A3C; font-size:14px; font-weight:700; margin:0 0 2px; }
+    .success-sub { color:#3E7350; font-size:13px; margin:0; line-height:1.4; }
+
+    .email-body { padding:28px 32px 8px; }
+
+    .meta-row { display:flex; justify-content:space-between; align-items:flex-end; margin:0 0 0; padding-bottom:16px; border-bottom:2px solid #1656C6; }
+    .meta-id { color:#1656C6; font-size:20px; font-weight:700; margin:0 0 2px; }
+    .meta-label { color:#8A8A8A; font-size:12px; margin:0; }
+    .meta-right { text-align:right; }
+    .meta-date { color:#3C3C3C; font-size:13px; margin:0 0 2px; }
+    .meta-order { color:#8A8A8A; font-size:12px; margin:0; }
+
+    .section-label { color:#1656C6; font-size:12px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; margin:20px 0 10px; }
+
+    .info-grid { display:flex; gap:14px; margin:16px 0 0; }
+    .info-box { flex:1; background:#F5F7FB; padding:14px 16px; }
+    .info-box-label { color:#8A8A8A; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; margin:0 0 4px; }
+    .info-box-value { color:#1E1E1E; font-size:14px; font-weight:700; margin:0; }
+    .info-box-sub { color:#5A5A5A; font-size:12px; margin:2px 0 0; line-height:1.5; }
+
+    .machine-bar { background:#EEF3FE; border:1px solid #D6E3FA; padding:12px 16px; margin:16px 0 0; font-size:13px; color:#3A4A63; }
+    .machine-bar .tag { color:#1656C6; font-weight:700; font-size:11px; letter-spacing:0.4px; text-transform:uppercase; margin-right:8px; }
+    .machine-bar .sep { color:#B7C4DC; margin:0 8px; }
+
+    .note-box { padding:12px 14px; font-size:12.5px; line-height:1.5; display:flex; gap:8px; margin:16px 0 0; }
+    .note-box.customer { background:#F5F5F5; border-left:3px solid #C7C7C7; color:#3C3C3C; }
+    .note-box.customer .note-label { display:block; color:#8A8A8A; font-size:10px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; margin-bottom:4px; }
+    .note-icon { min-width:16px; }
+
+    table.items { width:100%; border-collapse:collapse; margin:20px 0; }
+    table.items thead th { background:#1656C6; color:#FFFFFF; font-size:11px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; text-align:left; padding:10px 12px; }
+    table.items thead th.num { text-align:right; }
+    table.items tbody td { font-size:13px; color:#2E2E2E; padding:12px; border-bottom:1px solid #EDEDED; vertical-align:top; }
+    table.items tbody td.num { text-align:right; }
+    table.items tbody .part-name { font-weight:700; color:#1E1E1E; }
+    table.items tbody .part-desc { color:#8A8A8A; font-size:12px; margin-top:2px; }
+
+    .yellow-note { background:#FFF6DC; color:#7A5E14; padding:12px 14px; font-size:12.5px; line-height:1.5; display:flex; gap:8px; margin:4px 0 24px; }
+
+    .cta-wrap { text-align:center; padding:4px 0 28px; }
+    .cta-btn { display:inline-block; background:#1656C6; color:#FFFFFF !important; font-size:14px; font-weight:700; text-decoration:none; padding:13px 32px; }
+
+    .important-box { border:1px solid #E2E2E2; padding:14px 16px; margin:0 0 24px; }
+    .important-label { color:#1656C6; font-size:11px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; margin:0 0 8px; }
+    .important-box ul { margin:0; padding-left:18px; }
+    .important-box li { font-size:12.5px; color:#4A4A4A; line-height:1.6; }
+
+    .email-footer { background-color:#22242A; padding:20px 32px; text-align:center; }
+    .email-footer a { color:#8FA6D6; font-size:11px; text-decoration:none; margin:0 6px; }
+  </style>
+</head>
+<body>
+
+  <div class="email-wrapper">
+    <div class="email-card">
+
+      <!-- HEADER: DEALER BRANDING -->
+      <div class="dealer-header">
+        <div>
+          <div class="dealer-logo-main">GOSIGER</div>
+          <div class="dealer-logo-tagline">Serious Solutions</div>
+        </div>
+        <div class="dealer-address">
+          45 Industrial Way, Suite 300 ·<br />
+          Charlotte, NC 28202, USA<br />
+          T 123-123-1234
+        </div>
+      </div>
+
+      <div class="title-rule"></div>
+      <div class="title-block">
+        <p class="title-main">Quote Confirmation</p>
+        <p class="title-sub">Request Submitted</p>
+      </div>
+      <div class="title-rule"></div>
+
+      <!-- SUCCESS BAR -->
+      <div class="success-bar">
+        <div class="success-icon">&#10003;</div>
+        <div>
+          <p class="success-title">Your Quote Request Has Been Submitted</p>
+          <p class="success-sub">Hi James, we've received your request and sent it to your distributor for review.</p>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="email-body">
+
+        <div class="meta-row">
+          <div>
+            <p class="meta-id">#QUO-2026-00147</p>
+            <p class="meta-label">Quote Reference Number</p>
+          </div>
+          <div class="meta-right">
+            <p class="meta-date">July 27, 2026</p>
+            <p class="meta-order">Status: Open — Awaiting Distributor Response</p>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <p class="info-box-label">Submitted By</p>
+            <p class="info-box-value">James Hartwell</p>
+            <p class="info-box-sub">Apex Machining &nbsp;|&nbsp; Acct #APX-20481</p>
+          </div>
+          <div class="info-box">
+            <p class="info-box-label">Assigned Distributor</p>
+            <p class="info-box-value">Gosiger Industries</p>
+            <p class="info-box-sub">Typical response time: 2–3 business days</p>
+          </div>
+        </div>
+
+        <div class="machine-bar">
+          <span class="tag">For Machine</span>LU300-M<span class="sep">|</span>Serial No: M5-2891-K
+        </div>
+
+        <!-- CUSTOMER'S OWN NOTE, IF ONE WAS ADDED AT SUBMISSION -->
+        <div class="note-box customer">
+          <div class="note-icon">&#128172;</div>
+          <div>
+            <span class="note-label">Your Note to the Distributor</span>
+            Please expedite if possible — machine is currently down and affecting production. Can you also confirm part compatibility with serial no. M5-2891-K before processing?
+          </div>
+        </div>
+
+        <p class="section-label">Items Requested — 3 Items</p>
+        <table class="items">
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Part Number</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="part-name">Spindle Oil Seal</div>
+                <div class="part-desc">Main spindle oil seal, 180mm bore</div>
+              </td>
+              <td>SOS-0180-B</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="part-name">Axis Limit Switch</div>
+                <div class="part-desc">Axis limit switch, normally closed, 22mm</div>
+              </td>
+              <td>LSW-2200-NC</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="part-name">Chip Conveyor Belt</div>
+                <div class="part-desc">Chip conveyor belt, hinged type, 500mm width</div>
+              </td>
+              <td>CCB-0500-H</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="cta-wrap">
+          <a href="#" class="cta-btn">View My Quote</a>
+        </div>
+
+        <div class="important-box">
+          <p class="important-label">Important Information</p>
+          <ul>
+            <li>You'll receive another email as soon as your distributor responds to this quote.</li>
+            <li>If you have questions in the meantime, contact your distributor directly.</li>
+            <li>This is an automated confirmation. Please do not reply to this email.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="email-footer">
+        <a href="#">Terms and Conditions</a>|<a href="#">Privacy Policy</a>|<a href="#">Warranty Information</a>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

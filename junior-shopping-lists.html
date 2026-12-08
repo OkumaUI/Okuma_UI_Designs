@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Lists – Okuma Parts Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: #FFFFFF;
+      color: #1A1A1A;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 32px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #717171; margin-bottom: 20px; }
+    .breadcrumb a { color: #717171; text-decoration: none; }
+    .breadcrumb a:hover { color: #005EB8; text-decoration: underline; }
+    .breadcrumb__sep { color: #8C93AD; }
+    .breadcrumb__current { color: #1A1A1A; }
+
+    /* ── PAGE HEADER ── */
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .page-head__title { font-size: 32px; font-weight: 700; color: #1A1A1A; line-height: 1; }
+    .page-head__sub { font-size: 13px; color: #717171; margin-top: 8px; display: block; }
+    .btn-new {
+      display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px;
+      background: #005EB8; color: #fff; border: 1.5px solid #005EB8; border-radius: 2px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700;
+      text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-new:hover { background: #0B308E; border-color: #0B308E; }
+
+    /* ── APPROVAL CALLOUT (approver only) ── */
+    .approval-callout {
+      display: none; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: #FFF9EF; border: 1px solid #FFD580; border-radius: 4px;
+      padding: 12px 16px; margin-bottom: 20px; font-size: 13px; color: #7A4F00; line-height: 1.5;
+    }
+    .approval-callout.visible { display: flex; }
+    .approval-callout svg { flex-shrink: 0; }
+    .approval-callout__txt { flex: 1; min-width: 200px; }
+    .approval-callout__btn {
+      background: #fff; border: 1.5px solid #E08A00; color: #7A4F00; border-radius: 2px;
+      height: 32px; padding: 0 14px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .approval-callout__btn:hover { background: #FFF4E0; }
+
+    /* ── TOOLBAR ── */
+    .lists-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .search-wrap { flex: 1; position: relative; }
+    .search-wrap__icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9E9E9E; pointer-events: none; }
+    .search-input {
+      width: 100%; height: 42px; border: 1px solid #DEDEDE; border-radius: 4px; padding: 0 16px 0 42px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; color: #1A1A1A; background: #fff;
+    }
+    .search-input::placeholder { color: #9E9E9E; }
+    .search-input:focus { outline: none; border-color: #005EB8; }
+
+    .filter-wrap { position: relative; flex-shrink: 0; }
+    .filter-select {
+      height: 42px; border: 1px solid #DEDEDE; border-radius: 4px; padding: 0 36px 0 14px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500;
+      color: #1A1A1A; background: #fff; appearance: none; -webkit-appearance: none; cursor: pointer; min-width: 160px;
+    }
+    .filter-select:focus { outline: none; border-color: #005EB8; }
+    .filter-wrap__chevron { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #717171; }
+
+    .clear-filter-bar { display: none; align-items: center; gap: 8px; margin-top: -12px; margin-bottom: 16px; }
+    .clear-filter-bar.visible { display: flex; }
+    .clear-filter-btn {
+      display: inline-flex; align-items: center; gap: 5px; background: none; border: 1px solid #DEDEDE; border-radius: 20px;
+      padding: 4px 12px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 500;
+      color: #4B4B4B; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .clear-filter-btn:hover { border-color: #005EB8; color: #005EB8; background: #F0F6FF; }
+
+    /* ── TABLE ── */
+    .lists-card { border: 1px solid #DEDEDE; border-radius: 4px; overflow: hidden; }
+    .lists-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .lists-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 900px; }
+    .lists-table thead tr { background: #F5F5F5; }
+    .lists-table th {
+      font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.5px;
+      text-align: left; padding: 13px 20px; border-bottom: 1px solid #DEDEDE; white-space: nowrap;
+    }
+    .lists-table td { padding: 14px 20px; border-bottom: 1px solid #DEDEDE; vertical-align: middle; font-size: 13px; color: #1A1A1A; }
+    .lists-table tbody tr:last-child td { border-bottom: none; }
+    .lists-table tbody tr { cursor: pointer; }
+    .lists-table tbody tr:hover { background: #F0F6FF; }
+
+    .col-name    { width: 28%; }
+    .col-by      { width: 16%; }
+    .col-date    { width: 15%; }
+    .col-items   { width: 9%; }
+    .col-total   { width: 14%; }
+    .col-status  { width: 18%; }
+
+    .list-name { font-size: 13px; font-weight: 700; color: #005EB8; }
+    .list-num  { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+    .col-total-val { font-weight: 700; }
+    .muted { color: #9E9E9E; }
+
+    /* ── STATUS BADGES ── */
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 2px; padding: 4px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .status-badge--draft    { background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #717171; }
+    .status-badge--draft .dot { background: #9E9E9E; }
+    .status-badge--ready    { background: #FFF9EF; border: 0.5px solid #FFB549; color: #E08A00; }
+    .status-badge--ready .dot { background: #FFB549; }
+    .status-badge--approved { background: #F4F9F1; border: 0.5px solid #74AA50; color: #74AA50; }
+    .status-badge--approved .dot { background: #74AA50; }
+    .status-badge--rejected { background: #FFF5F5; border: 0.5px solid #D04B4B; color: #D04B4B; }
+    .status-badge--rejected .dot { background: #D04B4B; }
+    .status-badge--ordered  { background: #EDFAF0; border: 0.5px solid #3D9A5A; color: #3D9A5A; }
+    .status-badge--ordered .dot { background: #3D9A5A; }
+
+    /* ── TABLE FOOTER ── */
+    .lists-foot { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #DEDEDE; background: #fff; }
+    .lists-count { font-size: 13px; color: #717171; }
+    .pagination { display: flex; align-items: center; gap: 4px; }
+    .page-btn {
+      min-width: 32px; height: 32px; border: 1px solid #DEDEDE; border-radius: 2px; background: #fff;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500; color: #1A1A1A; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .page-btn:hover:not(:disabled):not(.page-btn--active) { border-color: #005EB8; color: #005EB8; }
+    .page-btn--active { background: #005EB8; border-color: #005EB8; color: #fff; font-weight: 700; cursor: default; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .empty-state { padding: 64px 20px; text-align: center; color: #717171; font-size: 14px; }
+
+    /* ── Custom dropdown (matches parts-catalogue style) ── */
+        .csd-btn {
+          width: 100%; height: 42px;
+          border: 1px solid #DEDEDE; border-radius: 4px;
+          padding: 0 36px 0 14px;
+          font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+          font-size: 13px; font-weight: 500;
+          text-align: left; color: #1A1A1A; background: #fff;
+          cursor: pointer; appearance: none; -webkit-appearance: none;
+        }
+        .csd-btn:focus { outline: none; border-color: #005EB8; }
+        .csd-panel {
+          display: none; position: absolute;
+          top: 100%; left: 0;
+          margin-top: 2px; background: #fff;
+          border: 1px solid #DEDEDE; border-radius: 4px;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+          max-height: 220px; overflow-y: auto;
+          -webkit-overflow-scrolling: touch; z-index: 300;
+          min-width: 100%; width: max-content;
+        }
+        .csd-panel.open { display: block; }
+        .csd-item {
+          padding: 11px 14px; font-size: 13px; color: #1A1A1A;
+          cursor: pointer; border-top: 1px solid #F0F0F0;
+        }
+        .csd-item:first-child { border-top: none; }
+        .csd-item.csd-placeholder { color: #757575; cursor: default; }
+        .csd-item:not(.csd-placeholder):hover { background: #EEF4FF; }
+        .csd-item.csd-selected { color: #005EB8; font-weight: 700; }
+
+    img, svg { max-width: 100%; }
+
+    @media (min-width: 769px) and (max-width: 1199px) { .main-area { padding: 24px 24px 48px; } }
+    @media (max-width: 768px) {
+      .main-area { padding: 16px 16px 48px; }
+      .lists-toolbar { flex-wrap: wrap; }
+      .filter-wrap { flex: 1; }
+      .filter-select { width: 100%; min-width: 0; }
+      .lists-foot { flex-wrap: wrap; gap: 12px; }
+      .lists-table th { font-size: 10px; padding: 10px 14px; }
+      .lists-table td { font-size: 12px; padding: 12px 14px; }
+      .page-head__title { font-size: 26px; }
+    }
+    @media (max-width: 480px) {
+      .page-head__title { font-size: 22px; }
+      .search-wrap { flex: 0 0 100%; }
+      .filter-select { min-width: 0; width: 100%; }
+      .filter-wrap { flex: 1 1 calc(50% - 6px); }
+      .lists-table th, .lists-table td { padding: 10px 12px; font-size: 12px; }
+      .lists-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="okuma-header"></div>
+
+  <div class="app-body-shell">
+    <div id="okuma-sidebar" data-active="lists"></div>
+
+    <main class="main-area">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html" id="breadcrumbHome">Home</a>
+        <span class="breadcrumb__sep">/</span>
+        <span class="breadcrumb__current">Shopping Lists</span>
+      </nav>
+
+      <!-- Prototype role switcher -->
+      <div id="roleBar"></div>
+
+      <!-- Page header -->
+      <div class="page-head">
+        <div>
+          <h1 class="page-head__title">Shopping Lists</h1>
+          <span class="page-head__sub">Plan purchases and submit them for internal approval before checkout. <a href="approval-flow.html" style="color:#005EB8;font-weight:700;text-decoration:none;">See the full flow</a></span>
+        </div>
+        <a href="junior-shopping-list-new.html" class="btn-new" id="btnNew">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          New Shopping List
+        </a>
+      </div>
+
+      <!-- Approver callout -->
+      <div class="approval-callout" id="approvalCallout" role="status">
+        <svg width="16" height="16" viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.5" stroke="#E08A00" stroke-width="1.4"/><path d="M7.5 4.5v3.5" stroke="#E08A00" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r="0.75" fill="#E08A00"/></svg>
+        <span class="approval-callout__txt" id="approvalCalloutTxt"></span>
+        <button type="button" class="approval-callout__btn" id="approvalCalloutBtn">Review Pending Lists</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="lists-toolbar">
+        <div class="search-wrap">
+          <svg class="search-wrap__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="#9E9E9E" stroke-width="1.5"/>
+            <path d="M11 11l3 3" stroke="#9E9E9E" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input class="search-input" type="search" id="listSearch" placeholder="Search by list name or List #" autocomplete="off" oninput="applyFilters()" />
+        </div>
+        <div class="filter-wrap">
+          <select class="filter-select" id="statusFilter" onchange="applyFilters()" aria-label="Filter by status">
+            <option value="">Filter by Status</option>
+            <option value="ready">Ready for Approval</option>
+            <option value="draft">Draft</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="ordered">Ordered</option>
+          </select>
+          <svg class="filter-wrap__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="#717171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="filter-wrap">
+          <select class="filter-select" id="creatorFilter" onchange="applyFilters()" aria-label="Filter by creator">
+            <option value="">Created By</option>
+          </select>
+          <svg class="filter-wrap__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="#717171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="filter-wrap">
+          <select class="filter-select" id="sortFilter" onchange="applyFilters()" aria-label="Sort">
+            <option value="newest">Sort by</option>
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+          <svg class="filter-wrap__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="#717171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <!-- Clear filter bar -->
+      <div class="clear-filter-bar" id="clearFilterBar">
+        <button class="clear-filter-btn" id="clearFilterBtn" type="button">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9"/></svg>
+          Clear Filter
+        </button>
+      </div>
+
+      <!-- Lists table -->
+      <div class="lists-card">
+        <div class="lists-scroll">
+          <table class="lists-table" id="listsTable">
+            <thead>
+              <tr>
+                <th class="col-name">Shopping List</th>
+                <th class="col-by">Created By</th>
+                <th class="col-date" id="thDate">Last Updated</th>
+                <th class="col-items">Items</th>
+                <th class="col-total">Total</th>
+                <th class="col-status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="listsTbody"></tbody>
+          </table>
+        </div>
+        <div class="lists-foot">
+          <span class="lists-count" id="listsCount">Showing 0 lists</span>
+          <div class="pagination" id="listsPagination"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="okuma-auth-footer"></div>
+  <script src="auth.js"></script>
+  <script src="components.js"></script>
+  <script src="buyer-roles.js"></script>
+  <script src="shopping-list-data.js"></script>
+  <script>
+    (function () {
+
+      var ALL = window.OKM_LISTS;
+      var ST  = window.OKM_LIST_STATUS;
+      var fmt = window.okmFmt;
+      var PAGE_SIZE = 8;
+      var currentPage = 1;
+      var filtered = [];
+
+      /* Junior Buyer sees only their own lists; Senior Buyer / Admin sees every company list. */
+      function visibleLists() {
+        var role = window.okmBuyerRole();
+        var me = window.okmBuyerUser().name;
+        return ALL.filter(function (l) { return role === 'senior' || l.createdBy === me; });
+      }
+
+      function lastUpdated(l) { return l.decided || l.submitted || l.created; }
+      function updatedSort(l) {
+        /* decided date has no sort key – approximate with submittedSort for ordering */
+        return l.submittedSort || l.createdSort;
+      }
+
+      function badge(s) {
+        return '<span class="status-badge ' + ST[s].cls + '"><span class="dot"></span>' + ST[s].label + '</span>';
+      }
+
+      function populateCreators() {
+        var sel = document.getElementById('creatorFilter');
+        var keep = sel.value;
+        sel.innerHTML = '<option value="">Created By</option>';
+        visibleLists().map(function (l) { return l.createdBy; })
+          .filter(function (v, i, a) { return a.indexOf(v) === i; }).sort()
+          .forEach(function (n) {
+            var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o);
+          });
+        sel.value = keep;
+        if (sel.value !== keep) sel.value = '';
+      }
+
+      function render() {
+        var tbody = document.getElementById('listsTbody');
+        var start = (currentPage - 1) * PAGE_SIZE;
+        var rows = filtered.slice(start, start + PAGE_SIZE);
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">No shopping lists found.</div></td></tr>';
+        } else {
+          tbody.innerHTML = rows.map(function (l) {
+            var n = l.items.length;
+            return '<tr onclick="window.location=\'junior-shopping-list-detail.html?id=' + l.id + '\'">' +
+              '<td class="col-name"><div class="list-name">' + l.name + '</div><div class="list-num">' + l.id + '</div></td>' +
+              '<td class="col-by">' + l.createdBy + '</td>' +
+              '<td class="col-date">' + lastUpdated(l) + '</td>' +
+              '<td class="col-items">' + n + (n === 1 ? ' item' : ' items') + '</td>' +
+              '<td class="col-total"><span class="col-total-val">' + fmt(window.okmListTotal(l)) + '</span></td>' +
+              '<td class="col-status">' + badge(l.status) + '</td>' +
+              '</tr>';
+          }).join('');
+        }
+        document.getElementById('listsCount').textContent = 'Showing ' + filtered.length + ' of ' + visibleLists().length + ' lists';
+        renderPagination();
+      }
+
+      function renderPagination() {
+        var c = document.getElementById('listsPagination');
+        var total = Math.ceil(filtered.length / PAGE_SIZE);
+        if (total <= 1) { c.innerHTML = ''; return; }
+        var h = '<button class="page-btn" onclick="goPage(' + (currentPage - 1) + ')"' + (currentPage === 1 ? ' disabled' : '') + ' aria-label="Previous page"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+        for (var p = 1; p <= total; p++) {
+          h += '<button class="page-btn' + (p === currentPage ? ' page-btn--active' : '') + '" onclick="goPage(' + p + ')">' + p + '</button>';
+        }
+        h += '<button class="page-btn" onclick="goPage(' + (currentPage + 1) + ')"' + (currentPage === total ? ' disabled' : '') + ' aria-label="Next page"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+        c.innerHTML = h;
+      }
+
+      window.goPage = function (p) {
+        var total = Math.ceil(filtered.length / PAGE_SIZE);
+        if (p < 1 || p > total) return;
+        currentPage = p; render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      function applyFilters() {
+        var q       = (document.getElementById('listSearch').value || '').toLowerCase().trim();
+        var status  = document.getElementById('statusFilter').value;
+        var creator = document.getElementById('creatorFilter').value;
+        var sort    = document.getElementById('sortFilter').value;
+        var role    = window.okmBuyerRole();
+
+        filtered = visibleLists().filter(function (l) {
+          var mQ = !q || l.name.toLowerCase().indexOf(q) !== -1 || l.id.toLowerCase().indexOf(q) !== -1;
+          var mS = !status || l.status === status;
+          var mC = !creator || l.createdBy === creator;
+          return mQ && mS && mC;
+        });
+        filtered.sort(function (a, b) {
+          return sort === 'oldest' ? updatedSort(a) - updatedSort(b) : updatedSort(b) - updatedSort(a);
+        });
+
+        currentPage = 1;
+        render();
+        document.getElementById('clearFilterBar').classList.toggle('visible', !!(status || creator));
+        if (typeof window.syncCsdDropdowns === 'function') window.syncCsdDropdowns();
+      }
+      window.applyFilters = applyFilters;
+
+      document.getElementById('clearFilterBtn').addEventListener('click', function () {
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('creatorFilter').value = '';
+        applyFilters();
+      });
+
+      /* role-dependent chrome */
+      function applyRole() {
+        var role = window.okmBuyerRole();
+        var pending = ALL.filter(function (l) { return l.status === 'ready'; }).length;
+        var callout = document.getElementById('approvalCallout');
+
+        if (role === 'senior' && pending > 0) {
+          document.getElementById('approvalCalloutTxt').innerHTML =
+            '<strong>' + pending + (pending === 1 ? ' shopping list</strong> is' : ' shopping lists</strong> are') + ' waiting for your approval. Review items, quantities and pricing before approving or rejecting.';
+          callout.classList.add('visible');
+        } else {
+          callout.classList.remove('visible');
+        }
+        document.getElementById('thDate').textContent = 'Last Updated';
+        populateCreators();
+        applyFilters();
+      }
+
+      document.getElementById('approvalCalloutBtn').addEventListener('click', function () {
+        document.getElementById('statusFilter').value = 'ready';
+        applyFilters();
+      });
+
+      window.okmRenderRoleBar('roleBar', {
+        junior: 'You can build lists and submit them for approval. Approving and checkout are not available.',
+        senior: 'You can approve or reject submitted lists and convert approved lists to a cart for checkout.'
+      }, applyRole);
+
+      /* Home breadcrumb follows role */
+      (function () {
+        var u = (typeof okuma_getUser === 'function') ? okuma_getUser() : null;
+        var el = document.getElementById('breadcrumbHome');
+        if (el && u && u.role === 'dealer') el.href = 'dealer-dashboard.html';
+      })();
+
+      /* URL params: ?filter=ready */
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('filter')) document.getElementById('statusFilter').value = params.get('filter');
+      if (params.get('tab') === 'pending') document.getElementById('statusFilter').value = 'ready';
+
+      applyRole();
+      try { var fl = JSON.parse(sessionStorage.getItem('okmFlash') || 'null'); if (fl) { sessionStorage.removeItem('okmFlash'); window.okmToast(fl[0], fl[1]); } } catch (e) {}
+
+    })();
+  </script>
+
+
+  <script>
+    /* ── Custom dropdowns for Filter/Sort (mirrors parts-catalogue pattern) ── */
+    (function () {
+      var syncFns = [];
+      document.querySelectorAll('.filter-wrap').forEach(function (wrap) {
+        var sel = wrap.querySelector('.filter-select');
+        var chevron = wrap.querySelector('.filter-wrap__chevron');
+        if (!sel) return;
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'csd-btn';
+
+        var panel = document.createElement('div');
+        panel.className = 'csd-panel';
+
+        function syncBtn() {
+          var opt = sel.options[sel.selectedIndex];
+          btn.textContent = opt ? opt.text.trim() : '';
+          btn.style.color = (!opt || opt.value === '') ? '#757575' : '#1A1A1A';
+        }
+
+        function buildPanel() {
+          panel.innerHTML = '';
+          Array.from(sel.options).forEach(function (opt) {
+            var item = document.createElement('div');
+            item.className = 'csd-item' +
+              (opt.value === '' ? ' csd-placeholder' : '') +
+              (opt.selected ? ' csd-selected' : '');
+            item.textContent = opt.text.trim();
+            item.addEventListener('click', function () {
+              sel.value = opt.value;
+              sel.dispatchEvent(new Event('change'));
+              syncBtn();
+              buildPanel();
+              panel.classList.remove('open');
+            });
+            panel.appendChild(item);
+          });
+        }
+
+        btn.addEventListener('click', function () {
+          buildPanel();
+          panel.classList.toggle('open');
+          if (panel.classList.contains('open')) {
+            panel.style.left = '0';
+            panel.style.right = 'auto';
+            var rect = panel.getBoundingClientRect();
+            if (rect.right > window.innerWidth - 8) {
+              panel.style.left = 'auto';
+              panel.style.right = '0';
+            }
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!wrap.contains(e.target)) panel.classList.remove('open');
+        });
+
+        window.addEventListener('scroll', function () {
+          panel.classList.remove('open');
+        }, { passive: true });
+
+        sel.style.display = 'none';
+        wrap.appendChild(btn);
+        wrap.appendChild(panel);
+        syncFns.push(syncBtn);
+        syncBtn();
+      });
+
+      window.syncCsdDropdowns = function () { syncFns.forEach(function (fn) { fn(); }); };
+    })();
+  </script>
+
+</body>
+</html>

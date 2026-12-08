@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping List Detail — Okuma Parts Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: #FFFFFF;
+      color: #1A1A1A;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .main-area { flex: 1; min-width: 0; padding: 32px 32px 64px; display: flex; flex-direction: column; }
+
+    /* BREADCRUMB */
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #717171; margin-bottom: 20px; }
+    .breadcrumb a { color: #717171; text-decoration: none; }
+    .breadcrumb a:hover { color: #005EB8; text-decoration: underline; }
+    .breadcrumb__sep { color: #8C93AD; }
+    .breadcrumb__current { color: #1A1A1A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+
+    /* PAGE HEADER */
+    .page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-head__back {
+      display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 4px;
+      border: 1px solid #DEDEDE; background: #fff; color: #1A1A1A; text-decoration: none; flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .page-head__back:hover { border-color: #005EB8; background: #F0F6FF; color: #005EB8; }
+    .page-head__back svg { width: 16px; height: 16px; }
+    .page-head__info { flex: 1; min-width: 0; }
+    .page-head__title { font-size: 24px; font-weight: 800; color: #1A1A1A; letter-spacing: -0.3px; }
+    .page-head__meta { font-size: 13px; color: #717171; margin-top: 3px; display: block; }
+
+    /* STATUS BADGES */
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 2px; padding: 5px 12px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .status-badge--draft    { background: #F5F5F5; border: 0.5px solid #9E9E9E; color: #717171; }
+    .status-badge--draft .dot { background: #9E9E9E; }
+    .status-badge--ready    { background: #FFF9EF; border: 0.5px solid #FFB549; color: #E08A00; }
+    .status-badge--ready .dot { background: #FFB549; }
+    .status-badge--approved { background: #F4F9F1; border: 0.5px solid #74AA50; color: #74AA50; }
+    .status-badge--approved .dot { background: #74AA50; }
+    .status-badge--rejected { background: #FFF5F5; border: 0.5px solid #D04B4B; color: #D04B4B; }
+    .status-badge--rejected .dot { background: #D04B4B; }
+    .status-badge--ordered  { background: #EDFAF0; border: 0.5px solid #3D9A5A; color: #3D9A5A; }
+    .status-badge--ordered .dot { background: #3D9A5A; }
+
+    .page-head__meta-divider { display: inline-block; width: 1px; height: 11px; background: #DEDEDE; vertical-align: middle; margin: 0 8px; }
+
+    /* BANNERS */
+    .alert-banner { display: flex; align-items: flex-start; gap: 10px; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px; font-weight: 500; line-height: 1.5; }
+    .alert-banner svg { flex-shrink: 0; margin-top: 1px; }
+    .alert-banner--warn   { background: #FFF9EF; border: 1px solid #FFD580; color: #7A4F00; }
+    .alert-banner--urgent { background: #FFF0F0; border: 1px solid #FFC0C0; color: #C0392B; }
+    .alert-banner--grey   { background: #F5F5F5; border: 1px solid #DEDEDE; color: #555; }
+    .alert-banner--ok     { background: #F4F9F1; border: 1px solid #BFDCAB; color: #3F6B24; }
+
+    /* TIMELINE */
+    .timeline-card { border: 1px solid #DEDEDE; border-radius: 4px; padding: 28px 40px; margin-bottom: 20px; }
+    .timeline { display: flex; align-items: flex-start; position: relative; }
+    .timeline-track { position: absolute; top: 13px; left: 14px; right: 14px; height: 2px; background: #EBEBEB; z-index: 0; }
+    .timeline-track__fill { height: 100%; background: #005EB8; }
+    .timeline-track__fill--rejected { background: #D04B4B; }
+    .timeline-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; position: relative; z-index: 1; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff; border: 2px solid #DEDEDE; }
+    .step-dot--done     { background: #005EB8; border-color: #005EB8; color: #fff; }
+    .step-dot--active   { background: #005EB8; border-color: #005EB8; color: #fff; box-shadow: 0 0 0 4px rgba(0,94,184,0.14); }
+    .step-dot--rejected { background: #D04B4B; border-color: #D04B4B; color: #fff; box-shadow: 0 0 0 4px rgba(208,75,75,0.14); }
+    .step-dot--pending  { background: #fff; border-color: #DEDEDE; color: #BDBDBD; }
+    .step-label { font-size: 12px; font-weight: 600; color: #9E9E9E; text-align: center; line-height: 1.3; }
+    .step-label--done, .step-label--active { color: #1A1A1A; }
+    .step-label--rejected { color: #D04B4B; }
+    .step-date { font-size: 11px; color: #B0B0B0; text-align: center; line-height: 1.3; margin-top: -4px; }
+    .step-date--done, .step-date--active { color: #717171; }
+
+    /* TWO COLUMN LAYOUT */
+    .detail-layout { display: flex; gap: 20px; align-items: flex-start; }
+    .detail-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    .detail-aside { width: 308px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+
+    /* CARDS */
+    .det-card { border: 1px solid #DEDEDE; border-radius: 4px; overflow: hidden; }
+    .det-card__head { padding: 12px 20px; background: #F5F5F5; border-bottom: 1px solid #DEDEDE; font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.5px; }
+    .det-card__body { padding: 20px; }
+
+    /* ITEMS TABLE */
+    .items-tbl { width: 100%; border-collapse: collapse; min-width: 520px; }
+    .items-tbl th { padding: 10px 16px; font-size: 11px; font-weight: 700; color: #9E9E9E; text-transform: uppercase; letter-spacing: 0.3px; text-align: left; border-bottom: 1px solid #DEDEDE; white-space: nowrap; background: #FAFAFA; }
+    .items-tbl th.r { text-align: right; }
+    .items-tbl td { padding: 14px 16px; border-bottom: 1px solid #F0F0F0; vertical-align: middle; font-size: 13px; }
+    .items-tbl tbody tr:last-child td { border-bottom: none; }
+    .items-tbl tbody tr:hover { background: #FAFAFA; }
+    .it-name { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+    .it-pn   { font-size: 12px; color: #1A1A1A; margin-top: 2px; }
+    .r { text-align: right; }
+    .it-linetotal { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ordered-for-label { font-size: 11px; font-weight: 700; color: #717171; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+    .ordered-for-strip { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #EAF2FF; border-left: 3px solid #005EB8; border-radius: 2px; }
+    .ordered-for-strip__mach { font-size: 14px; font-weight: 700; color: #005EB8; }
+    .ordered-for-strip__sep  { color: #8C93AD; margin: 0 2px; }
+    .ordered-for-strip__ser  { font-size: 13px; color: #4B4B4B; }
+
+    /* SUMMARY */
+    .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 13px; }
+    .sum-row__lbl { color: #717171; }
+    .sum-row__val { font-weight: 500; color: #1A1A1A; }
+    .sum-row__val--muted { color: #9E9E9E; font-style: italic; font-weight: 400; }
+    .sum-divider { height: 1px; background: #DEDEDE; margin: 10px 0; }
+    .sum-total { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 0; }
+    .sum-total__lbl { font-size: 14px; font-weight: 700; color: #1A1A1A; padding-top: 4px; }
+    .sum-total__val { font-size: 20px; font-weight: 800; color: #005EB8; }
+    .sum-total__excl { font-size: 10px; color: #9E9E9E; margin-top: 3px; text-align: right; }
+
+    /* INFO ROWS */
+    .info-row { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid #F0F0F0; }
+    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-row:first-child { padding-top: 0; }
+    .info-lbl { font-size: 11px; font-weight: 700; color: #9E9E9E; text-transform: uppercase; letter-spacing: 0.4px; }
+    .info-val { font-size: 13px; color: #1A1A1A; line-height: 1.5; }
+    .info-val--link { color: #005EB8; font-weight: 700; text-decoration: none; }
+    .info-val--link:hover { text-decoration: underline; }
+
+    /* NOTE */
+    .okuma-note { border: 1px solid #C7DCFA; border-radius: 4px; overflow: hidden; }
+    .okuma-note--rejected { border-color: #F2C4C4; }
+    .okuma-note__head { padding: 10px 16px; background: #F0F6FF; border-bottom: 1px solid #C7DCFA; font-size: 11px; font-weight: 700; color: #003D82; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .okuma-note--rejected .okuma-note__head { background: #FFF5F5; border-bottom-color: #F2C4C4; color: #A02F23; }
+    .okuma-note__body { padding: 14px 16px; font-size: 13px; color: #1A1A1A; line-height: 1.6; }
+    .okuma-note__by { display: block; margin-top: 8px; font-size: 11px; color: #9E9E9E; }
+
+    /* ACTIVITY */
+    .activity { list-style: none; }
+    .activity li { display: flex; gap: 12px; padding: 0 0 16px; position: relative; }
+    .activity li:last-child { padding-bottom: 0; }
+    .activity li::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: -2px; width: 1px; background: #E4E4E4; }
+    .activity li:last-child::before { display: none; }
+    .activity__dot { width: 11px; height: 11px; border-radius: 50%; background: #005EB8; margin-top: 3px; flex-shrink: 0; }
+    .activity__dot--red { background: #D04B4B; }
+    .activity__dot--green { background: #74AA50; }
+    .activity__dot--grey { background: #9E9E9E; }
+    .activity__txt { font-size: 13px; color: #1A1A1A; line-height: 1.45; }
+    .activity__when { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+
+    /* PERMISSION NOTICE */
+    .perm-note { display: flex; gap: 10px; align-items: flex-start; background: #F5F5F5; border: 1px solid #DEDEDE; border-radius: 4px; padding: 12px 14px; font-size: 12px; color: #4B4B4B; line-height: 1.5; }
+    .perm-note svg { flex-shrink: 0; margin-top: 1px; }
+
+    /* ACTIONS */
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn-det {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 40px; border-radius: 2px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer;
+      text-decoration: none; border: 1.5px solid transparent; transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn-det--primary { background: #005EB8; color: #fff; border-color: #005EB8; }
+    .btn-det--primary:hover { background: #0B308E; border-color: #0B308E; }
+    .btn-det--outline { background: #fff; color: #005EB8; border-color: #005EB8; }
+    .btn-det--outline:hover { background: #F0F6FF; }
+    .btn-det--danger  { background: #fff; color: #C0392B; border-color: #C0392B; }
+    .btn-det--danger:hover { background: #FFF5F5; }
+    .btn-det svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .support-link { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #717171; text-decoration: none; padding: 6px 0; }
+    .support-link:hover { color: #005EB8; }
+
+    img, svg { max-width: 100%; }
+
+    @media (min-width: 769px) and (max-width: 1199px) {
+      .main-area { padding: 24px 24px 48px; }
+      .detail-aside { width: 268px; }
+    }
+    @media (max-width: 900px) {
+      .detail-layout { flex-direction: column; }
+      .detail-aside { width: 100%; }
+    }
+    @media (max-width: 768px) {
+      .main-area { padding: 16px 16px 48px; }
+      .timeline-card { padding: 20px 16px; }
+      .page-head__title { font-size: 20px; }
+    }
+    @media (max-width: 480px) {
+      .page-head__title { font-size: 18px; }
+      .step-date { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="okuma-header"></div>
+
+  <div class="app-body-shell">
+    <div id="okuma-sidebar" data-active="lists"></div>
+
+    <main class="main-area">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Home</a>
+        <span class="breadcrumb__sep">/</span>
+        <a href="senior-shopping-lists.html">Shopping Lists</a>
+        <span class="breadcrumb__sep">/</span>
+        <span class="breadcrumb__current" id="bcId">Shopping List</span>
+      </nav>
+
+      <div id="roleBar"></div>
+
+      <div class="page-head">
+        <a href="senior-shopping-lists.html" class="page-head__back" aria-label="Back to Shopping Lists">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="page-head__info">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <h1 class="page-head__title" id="pgTitle">Shopping List</h1>
+            <span id="pgBadge"></span>
+          </div>
+          <span class="page-head__meta" id="pgMeta"></span>
+        </div>
+      </div>
+
+      <div id="listContent"></div>
+
+    </main>
+  </div>
+
+  <div id="okuma-auth-footer"></div>
+  <script src="auth.js"></script>
+  <script src="components.js"></script>
+  <script src="buyer-roles.js"></script>
+  <script src="shopping-list-data.js"></script>
+
+  <script>
+  (function () {
+
+    var ST  = window.OKM_LIST_STATUS;
+    var fmt = window.okmFmt;
+    var TODAY_LABEL = 'Jun 26, 2026';
+    var list;
+
+    /* ── ICONS ─────────────────────────────────────────────── */
+    function checkIcon() { return '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+    function crossIcon() { return '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; }
+    function dotIcon(col) { return '<svg width="8" height="8" viewBox="0 0 8 8" fill="' + col + '" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>'; }
+    function warnSvg(col) { return '<svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.5" stroke="' + col + '" stroke-width="1.4"/><path d="M7.5 4.5v3.5" stroke="' + col + '" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r="0.75" fill="' + col + '"/></svg>'; }
+    function lockSvg() { return '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1" stroke="#717171" stroke-width="1.4"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="#717171" stroke-width="1.4"/></svg>'; }
+    var icoApprove = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3.5 3.5L12 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var icoReject  = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    var icoSend    = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 7l11-5-4 11-2.2-4.8L1.5 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    var icoCart    = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 1.5h2l1.4 7h6.2l1.2-5H3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.5" cy="12" r="1" fill="currentColor"/><circle cx="10" cy="12" r="1" fill="currentColor"/></svg>';
+    var icoCopy    = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 4.5V2.5a1 1 0 00-1-1h-6a1 1 0 00-1 1v6a1 1 0 001 1h2" stroke="currentColor" stroke-width="1.5"/></svg>';
+    var icoArrow   = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h9M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var icoTrash   = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 3.5h10M5.5 3.5V2h3v1.5M3.5 3.5l.6 8.5h5.8l.6-8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    /* ── DERIVED ───────────────────────────────────────────── */
+    function timeline(l) {
+      var s = l.status, rej = s === 'rejected';
+      var steps = [
+        { label: 'Created',            date: l.created,              s: 'done' },
+        { label: 'Ready for Approval', date: l.submitted || '—',     s: s === 'draft' ? 'pending' : (s === 'ready' ? 'active' : 'done') },
+        { label: rej ? 'Rejected' : 'Approved', date: l.decided || '—',
+          s: s === 'draft' || s === 'ready' ? 'pending' : (s === 'approved' || rej ? (rej ? 'rejected' : 'active') : 'done') },
+        { label: 'Ordered',            date: l.orderedOn || '—',     s: s === 'ordered' ? 'done' : 'pending' }
+      ];
+      if (s === 'draft') steps[0].s = 'active';
+      return steps;
+    }
+
+    function activityLog(l) {
+      var a = [];
+      a.push({ t: 'List created by <strong>' + l.createdBy + '</strong>', w: l.created, c: 'grey' });
+      if (l.submitted) a.push({ t: 'Submitted for approval by <strong>' + l.createdBy + '</strong>', w: l.submitted, c: '' });
+      if (l.status === 'approved' || l.status === 'ordered') a.push({ t: 'Approved by <strong>' + l.approver + '</strong>. ' + l.createdBy + ' notified.', w: l.decided, c: 'green' });
+      if (l.status === 'rejected') a.push({ t: 'Rejected by <strong>' + l.approver + '</strong>. ' + l.createdBy + ' notified.', w: l.decided, c: 'red' });
+      if (l.status === 'ordered') a.push({ t: 'List converted to cart and order <strong>' + l.orderId + '</strong> placed by <strong>' + l.approver + '</strong>', w: l.orderedOn, c: 'green' });
+      if (l.copiedFrom) a.splice(1, 0, { t: 'Duplicated from <strong>' + l.copiedFrom + '</strong>', w: l.created, c: 'grey' });
+      return a.reverse();
+    }
+
+    /* ── RENDER ────────────────────────────────────────────── */
+    function render() {
+      var l = list, role = window.okmBuyerRole();
+      document.title = l.id + ' — Okuma Parts Portal';
+      document.getElementById('bcId').textContent = l.name;
+      document.getElementById('pgTitle').textContent = l.name;
+      document.getElementById('pgMeta').innerHTML = l.id + '<span class="page-head__meta-divider"></span>' + (l.submitted ? 'Submitted ' + l.submitted : 'Created ' + l.created) + '<span class="page-head__meta-divider"></span>' + l.createdBy;
+      document.getElementById('pgBadge').innerHTML = '<span class="status-badge ' + ST[l.status].cls + '"><span class="dot"></span>' + ST[l.status].label + '</span>';
+
+      var html = renderBanner(l, role) + renderTimeline(l);
+      html += '<div class="detail-layout">';
+      html += '<div class="detail-main">' + renderItems(l) + renderActivity(l) + '</div>';
+      html += '<div class="detail-aside">' + renderSummary(l) + renderInfo(l) + renderNote(l) + renderActions(l, role) + '</div>';
+      html += '</div>';
+      document.getElementById('listContent').innerHTML = html;
+      bindActions();
+    }
+
+    function renderBanner(l, role) {
+      var s = l.status;
+      if (s === 'ready' && role === 'senior') {
+        return '<div class="alert-banner alert-banner--warn">' + warnSvg('#E08A00') +
+          '<span>This list is <strong>waiting for your approval</strong>. Review the items, quantities and pricing below, then approve or reject the request.</span></div>';
+      }
+      if (s === 'ready') {
+        return '<div class="alert-banner alert-banner--warn">' + warnSvg('#E08A00') +
+          '<span>Submitted on ' + l.submitted + '. This list is <strong>waiting for approval</strong> from a Senior Buyer or Company Admin. You will be notified of the decision.</span></div>';
+      }
+      if (s === 'approved' && role === 'senior') {
+        return '<div class="alert-banner alert-banner--ok">' + warnSvg('#3F6B24') +
+          '<span>This list was approved on ' + l.decided + '. <strong>Convert it to a cart</strong> to complete checkout and place the order.</span></div>';
+      }
+      if (s === 'approved') {
+        return '<div class="alert-banner alert-banner--ok">' + warnSvg('#3F6B24') +
+          '<span>Approved by ' + l.approver + ' on ' + l.decided + '. A Senior Buyer or Company Admin will complete checkout.</span></div>';
+      }
+      if (s === 'rejected') {
+        return '<div class="alert-banner alert-banner--urgent">' + warnSvg('#C0392B') +
+          '<span>This list was rejected on ' + l.decided + ' and can no longer be edited. <strong>Duplicate the list</strong>, revise the copy, and submit it as a new request.</span></div>';
+      }
+      return '';
+    }
+
+    function renderTimeline(l) {
+      var steps = timeline(l), lastIdx = 0;
+      steps.forEach(function (st, i) { if (st.s !== 'pending') lastIdx = i; });
+      var pct = (lastIdx / (steps.length - 1)) * 100;
+      var rej = l.status === 'rejected';
+      var stepsHTML = steps.map(function (st) {
+        var dc = 'step-dot', lc = 'step-label', dtc = 'step-date', inner;
+        if (st.s === 'done')          { dc += ' step-dot--done';     lc += ' step-label--done';     dtc += ' step-date--done';   inner = checkIcon(); }
+        else if (st.s === 'active')   { dc += ' step-dot--active';   lc += ' step-label--active';   dtc += ' step-date--active'; inner = dotIcon('#fff'); }
+        else if (st.s === 'rejected') { dc += ' step-dot--rejected'; lc += ' step-label--rejected'; dtc += ' step-date--active'; inner = crossIcon(); }
+        else                          { dc += ' step-dot--pending'; inner = dotIcon('#DEDEDE'); }
+        return '<div class="timeline-step"><div class="' + dc + '">' + inner + '</div>' +
+          '<span class="' + lc + '">' + st.label + '</span><span class="' + dtc + '">' + st.date + '</span></div>';
+      }).join('');
+      return '<div class="timeline-card"><div class="timeline">' +
+        '<div class="timeline-track"><div class="timeline-track__fill' + (rej ? ' timeline-track__fill--rejected' : '') + '" style="width:' + pct + '%"></div></div>' +
+        stepsHTML + '</div></div>';
+    }
+
+    function renderItems(l) {
+      var first = l.items[0];
+      var strip = first
+        ? '<div style="margin-bottom:12px;"><p class="ordered-for-label">Ordered For</p><div class="ordered-for-strip">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#005EB8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>' +
+            '<span class="ordered-for-strip__mach">' + first.mach + '</span><span class="ordered-for-strip__sep">|</span>' +
+            '<span class="ordered-for-strip__ser">Serial No: ' + first.ser + '</span></div></div>'
+        : '';
+      var rows = l.items.map(function (it) {
+        return '<tr><td style="width:140px"><div class="it-pn">' + it.pn + '</div></td><td><div class="it-name">' + it.name + '</div>' + (it.variant ? '<div class="it-pn" style="color:#717171">Variant: ' + it.variant + '</div>' : '') + '</td>' +
+          '<td class="r" style="width:50px">' + it.qty + '</td>' +
+          '<td class="r" style="width:105px"><span style="color:#4B4B4B">' + fmt(it.unit) + '</span></td>' +
+          '<td class="r" style="width:105px"><span class="it-linetotal">' + fmt(it.qty * it.unit) + '</span></td></tr>';
+      }).join('');
+      return strip + '<div class="det-card"><div class="det-card__head">Items in List (' + l.items.length + ')</div>' +
+        '<div class="tbl-scroll"><table class="items-tbl"><thead><tr><th style="width:140px">Part #</th><th>Part Name</th>' +
+        '<th class="r" style="width:50px">Qty</th><th class="r" style="width:105px">Unit Price</th><th class="r" style="width:105px">Line Total</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    }
+
+    function renderActivity(l) {
+      var li = activityLog(l).map(function (e) {
+        return '<li><span class="activity__dot' + (e.c ? ' activity__dot--' + e.c : '') + '"></span><div><div class="activity__txt">' + e.t + '</div><div class="activity__when">' + e.w + '</div></div></li>';
+      }).join('');
+      return '<div class="det-card"><div class="det-card__head">Activity</div><div class="det-card__body"><ul class="activity">' + li + '</ul></div></div>';
+    }
+
+    function renderSummary(l) {
+      var total = window.okmListTotal(l), n = l.items.length;
+      return '<div class="det-card"><div class="det-card__head">List Summary</div><div class="det-card__body">' +
+        '<div class="sum-row"><span class="sum-row__lbl">Subtotal (' + n + ' item' + (n !== 1 ? 's' : '') + ')</span><span class="sum-row__val">' + fmt(total) + '</span></div>' +
+        '<div class="sum-row"><span class="sum-row__lbl">Pricing</span><span class="sum-row__val">Contract / list price</span></div>' +
+        '<div class="sum-row"><span class="sum-row__lbl">Shipping &amp; Handling</span><span class="sum-row__val sum-row__val--muted">Added at checkout</span></div>' +
+        '<div class="sum-row"><span class="sum-row__lbl">Tax</span><span class="sum-row__val sum-row__val--muted">Calculated at checkout</span></div>' +
+        '<div class="sum-divider"></div>' +
+        '<div class="sum-total"><span class="sum-total__lbl">Total</span><div style="text-align:right"><div class="sum-total__val">' + fmt(total) + '</div><div class="sum-total__excl">excl. shipping &amp; tax</div></div></div>' +
+        '</div></div>';
+    }
+
+    function renderInfo(l) {
+      var h = '<div class="det-card"><div class="det-card__head">List Info</div><div class="det-card__body">';
+      h += '<div class="info-row"><span class="info-lbl">List Number</span><span class="info-val">' + l.id + '</span></div>';
+      h += '<div class="info-row"><span class="info-lbl">Submitted By</span><span class="info-val">' + l.createdBy + ' (Junior Buyer)</span></div>';
+      h += '<div class="info-row"><span class="info-lbl">Date Submitted</span><span class="info-val">' + (l.submitted || 'Not yet submitted') + '</span></div>';
+      h += '<div class="info-row"><span class="info-lbl">Approver</span><span class="info-val">' + (l.approver ? l.approver + ' (Senior Buyer)' : 'Any Senior Buyer / Company Admin') + '</span></div>';
+      if (l.decided) h += '<div class="info-row"><span class="info-lbl">' + (l.status === 'rejected' ? 'Rejected On' : 'Approved On') + '</span><span class="info-val">' + l.decided + '</span></div>';
+      if (l.orderId) h += '<div class="info-row"><span class="info-lbl">Order Created</span><a class="info-val info-val--link" href="order-detail.html?id=' + l.orderId + '">' + l.orderId + '</a></div>';
+      return h + '</div></div>';
+    }
+
+    function renderNote(l) {
+      if (!l.decisionNote || l.status === 'ready' || l.status === 'draft') return '';
+      var rej = l.status === 'rejected';
+      var ico = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="' + (rej ? '#A02F23' : '#003D82') + '" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M6.5 6v2.5M6.5 4a.5.5 0 1 1 0 1.01"/></svg>';
+      return '<div class="okuma-note' + (rej ? ' okuma-note--rejected' : '') + '"><div class="okuma-note__head">' + ico + (rej ? 'Reason for Rejection' : 'Approver Comment') + '</div>' +
+        '<div class="okuma-note__body">' + l.decisionNote + '<span class="okuma-note__by">' + l.approver + ' · ' + l.decided + '</span></div></div>';
+    }
+
+    function renderActions(l, role) {
+      var s = l.status, h = '<div class="action-stack">';
+
+      if (s === 'draft') {
+        h += '<div class="perm-note">' + lockSvg() + '<span>This list is still a <strong>draft</strong> with the Junior Buyer. It will appear here for approval once it is submitted.</span></div>';
+      } else if (s === 'ready') {
+        if (role === 'senior') {
+          h += '<button class="btn-det btn-det--primary" data-act="approve">' + icoApprove + 'Approve List</button>';
+          h += '<button class="btn-det btn-det--danger" data-act="reject">' + icoReject + 'Reject List</button>';
+        } else {
+          h += '<div class="perm-note">' + lockSvg() + '<span>Approval is limited to a <strong>Senior Buyer or Company Admin</strong>. Switch the prototype view to see the approver experience.</span></div>';
+        }
+      } else if (s === 'approved') {
+        if (role === 'senior') {
+          h += '<a href="cart.html" class="btn-det btn-det--primary" data-act="cart">' + icoCart + 'Convert to Cart &amp; Checkout</a>';
+        } else {
+          h += '<div class="perm-note">' + lockSvg() + '<span>Checkout is completed by a <strong>Senior Buyer or Company Admin</strong>. Junior Buyers cannot place the order.</span></div>';
+        }
+      } else if (s === 'rejected') {
+        h += '<div class="perm-note">' + lockSvg() + '<span>Rejected lists are not edited. The Junior Buyer can duplicate the list, revise the copy and submit a new request.</span></div>';
+      } else if (s === 'ordered') {
+        h += '<a href="order-detail.html?id=' + l.orderId + '" class="btn-det btn-det--primary">' + icoArrow + 'View Order</a>';
+      }
+
+      h += '<a href="#" class="support-link" onclick="return false;">' +
+        '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M6.5 6v2M6.5 4a1 1 0 1 1 0 2.01"/></svg>Contact Support</a>';
+      return h + '</div>';
+    }
+
+    /* ── ACTION HANDLERS (prototype: client-side only) ─────── */
+    /* Hand the list's lines to cart.html (prototype: localStorage) */
+    function sendToCart() {
+      try {
+        localStorage.setItem('okmCartFromList', JSON.stringify({
+          listId: list.id, listName: list.name,
+          items: list.items.map(function (i) {
+            return { name: i.name, pn: i.pn, variant: i.variant || '', mach: i.mach, ser: i.ser, qty: i.qty, unit: i.unit };
+          })
+        }));
+      } catch (e) {}
+    }
+
+    function bindActions() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (el) {
+        var act = el.getAttribute('data-act');
+        if (act === 'cart') { el.addEventListener('click', sendToCart); return; }
+        el.addEventListener('click', function () { handle(act); });
+      });
+    }
+
+    function handle(act) {
+      var me = window.okmBuyerUser();
+      if (act === 'submit') {
+        window.okmConfirm({
+          title: 'Submit for approval?',
+          body: 'This list will move to <strong>Ready for Approval</strong>. A Senior Buyer or Company Admin will review the items, quantities and pricing. You will not be able to edit the list while it is under review.',
+          confirmLabel: 'Submit for Approval'
+        }, function () {
+          list.status = 'ready'; list.submitted = TODAY_LABEL; list.submittedSort = window.OKM_TODAY_SORT;
+          window.okmSaveList(list); render(); window.okmToast('List submitted', 'Approvers have been notified.');
+        });
+      } else if (act === 'approve') {
+        window.okmConfirm({
+          title: 'Approve this list?',
+          body: 'Approving authorizes the purchase internally. You can approve now and check out later, or approve and move straight to the cart.',
+          confirmLabel: 'Approve and Move to Cart', altLabel: 'Approve', withNote: true, noteLabel: 'Comment (optional)', notePlaceholder: 'Add a note for the requester'
+        }, function (note, which) {
+          list.status = 'approved'; list.approver = me.name; list.decided = TODAY_LABEL; list.decisionNote = note || 'Approved.';
+          window.okmSaveList(list);
+          if (which === 'ok') { sendToCart(); window.location = 'cart.html'; return; }
+          render(); window.okmToast('List approved', list.createdBy + ' has been notified.');
+        });
+      } else if (act === 'reject') {
+        window.okmConfirm({
+          title: 'Reject this list?',
+          body: 'The list will be marked <strong>Rejected</strong> and the Junior Buyer will be notified. A rejected list cannot be edited; the requester can duplicate it, revise the copy and submit a new request.',
+          confirmLabel: 'Reject List', danger: true, withNote: true, noteLabel: 'Reason (recommended)', notePlaceholder: 'Tell the requester what to change'
+        }, function (note) {
+          list.status = 'rejected'; list.approver = me.name; list.decided = TODAY_LABEL; list.decisionNote = note || 'Rejected by approver.';
+          window.okmSaveList(list); render(); window.okmToast('List rejected', list.createdBy + ' has been notified.');
+        });
+      } else if (act === 'duplicate') {
+        var copy = JSON.parse(JSON.stringify(list));
+        copy.copiedFrom = list.id;
+        copy.id = window.okmNextListId(); copy.name = list.name + ' (Copy)'; copy.createdBy = me.name;
+        copy.created = TODAY_LABEL; copy.createdSort = window.OKM_TODAY_SORT; copy.submitted = null; copy.submittedSort = 0; copy.status = 'draft';
+        copy.approver = null; copy.decided = null; copy.decisionNote = null; copy.orderId = null; copy.orderedOn = null;
+        window.okmSaveList(copy);
+        try { sessionStorage.setItem('okmFlash', JSON.stringify(['Draft copy created', 'Revise it and submit as a new request.'])); } catch (e) {}
+        window.location = 'senior-shopping-list-detail.html?id=' + copy.id;
+      } else if (act === 'delete') {
+        window.okmConfirm({
+          title: 'Delete this list?',
+          body: 'This draft will be removed permanently.', confirmLabel: 'Delete List', danger: true
+        }, function () {
+          window.okmDeleteList(list.id);
+          try { sessionStorage.setItem('okmFlash', JSON.stringify(['List deleted', 'The draft was removed.'])); } catch (e) {}
+          window.location = 'senior-shopping-lists.html';
+        });
+      }
+    }
+
+    /* ── INIT ──────────────────────────────────────────────── */
+    var id = new URLSearchParams(window.location.search).get('id');
+    var src = window.okmGetList(id) || window.OKM_LISTS[0];
+    list = JSON.parse(JSON.stringify(src));   /* work on a copy so demo actions never leak across pages */
+
+    window.okmRenderRoleBar('roleBar', {
+      junior: 'You can submit lists for approval and duplicate rejected lists.',
+      senior: 'You can approve or reject lists and complete checkout for approved lists.'
+    }, render);
+    render();
+    try { var fl = JSON.parse(sessionStorage.getItem('okmFlash') || 'null'); if (fl) { sessionStorage.removeItem('okmFlash'); window.okmToast(fl[0], fl[1]); } } catch (e) {}
+
+  })();
+  </script>
+
+</body>
+</html>
